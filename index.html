@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProdX Product Teardown</title>
+<meta name="claude:search" content="A competition console for a product-management case round. Moderators read the case brief in one window, pick a team's deck in another, review a chart-led analysis of the team's solution, then run three branching multiple-choice situation rounds that move live KPIs and end in a final score and leaderboard. Maroon and white club styling with a torn-paper header, like a case-competition game show or decision simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--brand:#800000;--top:light-dark(#ffffff,#181314);--red:light-dark(#b5041a,#ff5a62);--data:light-dark(#b5041a,#ff5a62);--bg:light-dark(#ffffff,#0f0b0c);--panel:light-dark(#ffffff,#181314);--panel2:light-dark(#fdf8f8,#201819);--ink:light-dark(#17171a,#f2f2f3);--mute:light-dark(#66666e,#a1a1aa);--line:light-dark(#efe3e4,#33282a);--good:light-dark(#0a7f22,#45d483);--bad:light-dark(#c2410c,#ff8f5e);--warn:light-dark(#9a6400,#fbb315);--info:light-dark(#1f63c4,#7db6f5);--c2:light-dark(#b9b9c0,#5a5a62);--track:light-dark(#f6ecec,#2b2123)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light],:root[data-mode=light] body{color-scheme:light!important}:root[data-mode=dark],:root[data-mode=dark] body{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:6px 9px;border-radius:8px;max-width:260px;opacity:0;transition:opacity .12s}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--top);color:var(--ink);position:relative;padding:14px clamp(14px,3vw,32px) 14px}
+.top .row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1600px;margin:0 auto}
+.brandmark{display:flex;align-items:center;gap:14px}
+.brandmark img{height:46px;width:auto;display:block;border-radius:8px}
+.brandmark .sep{display:none}
+.brandmark h1{font-size:clamp(24px,3vw,34px);letter-spacing:.5px;color:var(--red)}
+.brandmark small{display:block;font-size:13px;color:var(--mute);font-family:Inter,sans-serif}
+.top .tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:var(--track);border-radius:12px;padding:3px}
+.seg button{background:none;border:0;color:var(--ink);padding:8px 12px;border-radius:9px;font-size:14px;font-weight:600;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.tbtn{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:600;font-size:14px;min-height:44px}
+.tbtn:hover{border-color:var(--red);color:var(--red)}
+.tbtn.solid{background:var(--red);color:#fff;border-color:var(--red)}
+.torn{display:block;width:100%;height:14px;color:var(--red);margin-top:-1px}
+</style>
+<header class="top">
+  <div class="row">
+    <div class="brandmark">
+      <img src="data:image/png;base64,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" alt="prodx, The Product Management Club">
+            <div><h1>PRODUCT TEARDOWN</h1><small id="packName">Situational analysis round</small></div>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Layout">
+        <button data-view="case" aria-pressed="false">Case</button>
+        <button data-view="split" aria-pressed="true" class="wideonly">Split</button>
+        <button data-view="arena" aria-pressed="false">Arena</button>
+      </div>
+      <button class="tbtn" id="btnBoard">Leaderboard</button>
+      <button class="tbtn solid" id="btnLoad">Load question pack</button>
+      <button class="tbtn" id="btnTheme" aria-label="Switch to dark theme" title="Switch theme">☾ Dark</button>
+      <button class="tbtn" id="btnFull" aria-label="Full screen" title="Full screen">⛶</button>
+    </div>
+  </div>
+</header>
+<svg class="torn" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 0H1200V6L1180 10 1160 5 1138 12 1110 4 1090 9 1066 3 1040 11 1012 6 990 13 962 5 940 9 915 2 890 10 862 6 840 12 812 4 790 8 764 3 740 11 712 5 690 9 664 2 640 12 612 6 590 10 562 3 540 9 512 5 490 13 462 4 440 8 414 3 390 11 362 6 340 10 312 2 290 9 262 5 240 12 212 4 190 8 164 3 140 11 112 6 90 10 62 3 40 9 18 4 0 8Z"/></svg>
+
+<style>
+.desk{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:18px;padding:6px clamp(10px,2vw,24px) 24px;max-width:1600px;margin:0 auto}
+.desk.v-case{grid-template-columns:minmax(0,1fr)}.desk.v-case #arenaWin{display:none}
+.desk.v-arena{grid-template-columns:minmax(0,1fr)}.desk.v-arena #caseWin{display:none}
+.win{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.03),0 12px 32px -20px rgba(0,0,0,.3)}
+.wbar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600;color:var(--mute)}
+.wbar b{color:var(--ink)}
+.wbar .pip{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.wbody{padding:clamp(14px,2.2vw,28px);overflow:auto}
+@media(min-width:1000px){.desk{height:calc(100vh - 104px);min-height:560px}.win{min-height:0}.wbody{flex:1}}
+@media(max-width:999px){.desk,.desk.v-split{grid-template-columns:minmax(0,1fr)}.desk.v-split #caseWin{display:none}.wideonly{display:none}}
+</style>
+<main class="desk v-split" id="desk">
+
+<style>
+.case-hero{border-radius:14px;background:var(--panel);border:1px solid var(--line);padding:20px 22px;margin-bottom:18px}
+.case-hero .co{font-weight:700;font-size:14px;color:var(--red)}
+.case-hero h2{font-size:clamp(28px,3vw,40px);margin:6px 0 8px;color:var(--red)}
+.case-hero p{margin:0;color:var(--mute);font-size:15px}
+.cq{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:12px 14px;font-weight:700;font-size:16px;line-height:1.35}
+.cq span{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.cnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;position:sticky;top:-1px;background:var(--panel);z-index:2;padding-top:6px}
+.cnav button{flex:none;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;min-height:34px}
+.cnav button:hover{border-color:var(--red);color:var(--red)}
+.csec{padding:16px 0;border-top:1px solid var(--line)}
+.csec h3{font-size:24px;margin-bottom:10px}
+.csec p{margin:0 0 10px;max-width:70ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .v{font-family:Anton,sans-serif;font-size:26px;line-height:1.1}
+.stat .v.bad{color:var(--bad)}
+.stat .l{font-size:13px;color:var(--mute)}
+.stat .n{font-size:12px;color:var(--mute);margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 12px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.tcap{font-weight:700;font-size:14px;margin-top:6px}
+.callout{border-left:4px solid var(--c2);background:var(--panel2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
+.callout b{display:block;margin-bottom:2px}
+.quotes{display:grid;gap:8px;margin:10px 0}
+.quotes q{display:block;background:var(--panel2);border-radius:12px;padding:10px 14px;font-style:italic;quotes:"“" "”"}
+.clist{margin:6px 0 10px;padding-left:20px}.clist li{margin-bottom:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+</style>
+<section class="win" id="caseWin" aria-label="Case file">
+  <div class="wbar"><span class="pip"></span><b>Case file</b><span id="caseCo"></span></div>
+  <div class="wbody" id="caseBody"></div>
+</section>
+
+<style>
+.abar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.abar label{font-size:14px;font-weight:600;color:var(--mute)}
+.sel{appearance:none;border:1px solid var(--line);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;border-radius:12px;padding:9px 36px 9px 12px;font-size:16px;font-weight:600;min-height:44px;min-width:220px;max-width:100%}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 16px;font-weight:700;font-size:15px;min-height:44px}
+.btn:hover{border-color:var(--red)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:disabled{opacity:.4;cursor:not-allowed}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--track);color:var(--mute)}
+.steps span.on{background:var(--red);color:#fff}
+.steps span.done{background:var(--track);color:var(--red)}
+</style>
+<section class="win" id="arenaWin" aria-label="Situation room">
+  <div class="wbar"><span class="pip"></span><b>Situation room</b><span id="arenaSub"></span></div>
+  <div class="abar">
+    <label for="teamSel">Team deck</label>
+    <select id="teamSel" class="sel"></select>
+    <button class="btn" id="btnRestart" hidden>Restart</button>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="wbody" id="stage"></div>
+</section>
+</main>
+
+<style>
+/* empty state + analysis */
+.empty{display:grid;place-items:center;text-align:center;padding:30px 10px}
+.empty h2{font-size:clamp(32px,4vw,48px);margin-bottom:8px;color:var(--red)}
+.empty p{color:var(--mute);max-width:52ch;margin:0 auto 20px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:100%;max-width:760px;text-align:left}
+.tcard{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:14px 16px;text-align:left}
+.tcard:hover{border-color:var(--red)}
+.tcard b{display:block;font-size:17px}
+.tcard span{font-size:13px;color:var(--mute)}
+.tcard em{float:right;font-style:normal;font-weight:800}
+.ahead{display:grid;gap:8px;margin-bottom:16px}
+.ahead .k{font-size:14px;font-weight:600;color:var(--mute)}
+.ahead h2{font-size:clamp(30px,3.6vw,46px);color:var(--red)}
+.ahead p{margin:0;max-width:72ch}
+.ns{display:inline-flex;gap:8px;align-items:center;background:var(--track);color:var(--red);font-weight:700;border-radius:999px;padding:6px 12px;font-size:14px;width:fit-content}
+.bets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0 6px}
+.bet{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+.bet h4{margin:0;font-size:17px}
+.bet .pod{font-size:13px;color:var(--mute)}
+.bet ul{margin:8px 0;padding-left:18px;font-size:14px}
+.bet .mv{font-weight:700;font-size:14px}
+.h3s{font-size:26px;margin:24px 0 10px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.chart{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}
+.chart.wide{grid-column:1/-1}
+.chart h4{margin:0;font-size:16px;line-height:1.3}
+.chart .sub{font-size:13px;color:var(--mute);margin-bottom:10px}
+.chart .note{font-size:13px;color:var(--mute);margin-top:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px dashed var(--c2);border-radius:999px;padding:5px 12px;font-size:14px;text-decoration:line-through;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.panel{border-radius:14px;padding:14px 16px;background:var(--panel2);border:1px solid var(--line)}
+.panel h4{margin:0 0 8px;font-size:16px}
+.panel ul{margin:0;padding-left:18px;font-size:15px}.panel li{margin-bottom:8px}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;padding:18px;border-radius:16px;background:var(--panel);border:2px solid var(--red)}
+.cta h3{font-size:26px;color:var(--red)}
+.cta p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.cta .btn{background:var(--red);color:#fff;border-color:var(--red);font-size:16px;padding:12px 20px}
+/* charts */
+.ba-row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 10px;align-items:center;padding:5px 0}
+.ba-l{font-size:13px;font-weight:600;line-height:1.25}
+.ba-l .chg{display:block;font-weight:700;font-size:12px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.info{color:var(--info)}
+.bars{display:grid;gap:3px}
+.bl{display:flex;align-items:center;gap:6px;font-size:12px;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:0 4px 4px 0;background:var(--data);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar.s2{background:var(--c2)}
+.fun{display:grid;gap:4px}
+.fun .fr{display:flex;flex-direction:column;align-items:center}
+.fun .fb{height:34px;border-radius:6px;background:var(--data);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;min-width:46px}
+.fun .fl{font-size:13px;font-weight:600;margin-top:2px}
+.fun .fc{font-size:12px;color:var(--mute)}
+.trow{padding:6px 0}
+.trow .tl{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
+.trow .tl span{font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.track{position:relative;height:14px;margin-top:4px}
+.track::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--track);border-radius:2px}
+.track .gap{position:absolute;top:5px;height:4px;background:var(--c2);border-radius:2px}
+.mk{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%}
+.mk.t{background:var(--ink)}.mk.q{background:var(--red);border-radius:2px;transform:rotate(45deg)}.mk.g{border:2px solid var(--ink);background:var(--panel)}
+.wf{position:relative;height:190px;display:flex;gap:8px;margin-top:6px}
+.wf .zero{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--mute);opacity:.5}
+.wf .col{flex:1;position:relative}
+.wf .wb{position:absolute;left:12%;right:12%;border-radius:4px;background:var(--c2)}
+.wf .wb.up{background:var(--good)}.wf .wb.dn{background:var(--bad)}.wf .wb.end{background:var(--data)}
+.wf .wv{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.wfl{display:flex;gap:8px}.wfl span{flex:1;text-align:center;font-size:12px;color:var(--mute);line-height:1.25;margin-top:6px}
+.alloc{display:flex;gap:2px;height:30px;border-radius:8px;overflow:hidden}
+.alloc div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px}
+.akey{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:10px;font-size:13px}
+.akey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.tl-grid{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px}
+.tl-weeks{display:grid;font-size:11px;color:var(--mute);text-align:center}
+.tl-lane{position:relative;height:22px;background:repeating-linear-gradient(90deg,var(--track) 0 1px,transparent 1px calc(100%/var(--n)))}
+.tl-lane .tb{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--data)}
+.tl-lane .gt{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
+.gates{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px;color:var(--mute)}
+.gates b{color:var(--ink)}
+@media(max-width:600px){.tl-grid{grid-template-columns:minmax(0,1fr)}.tl-grid .tl-n{margin-bottom:-4px}.tl-grid>.sp{display:none}.ba-row{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+/* KPI board + rounds */
+.kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin-bottom:18px}
+.kt{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--panel2);position:relative;transition:border-color .3s,background .3s}
+.kt .kl{font-size:12px;font-weight:600;color:var(--mute);line-height:1.2}
+.kt .kv{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.25}
+.kt .kg{font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:4px}
+.kt .ok{color:var(--good);font-weight:700}
+.kt svg{display:block;width:100%;height:22px;margin-top:3px}
+.kt.flash-good{border-color:var(--good)}.kt.flash-bad{border-color:var(--bad)}
+.meter{height:4px;border-radius:3px;background:var(--track);margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--data);transition:width .8s}
+.meter i.met{background:var(--good)}
+.rhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px;font-weight:700;color:var(--red)}
+.rhead span{color:var(--mute);font-weight:600}
+.rtitle{font-size:clamp(30px,3.6vw,46px);margin:4px 0 12px;color:var(--red)}
+.event{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;background:var(--panel2)}
+.event .et{font-size:12px;font-weight:800;color:#fff;background:var(--red);border-radius:6px;padding:2px 8px}
+.event .eh{flex:1 1 220px;font-weight:600;font-size:15px}
+.dchips{display:flex;gap:6px;flex-wrap:wrap}
+.dchip{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--track);white-space:nowrap}
+.scen{font-size:17px;max-width:72ch;margin:0 0 16px}
+.prompt{font-size:22px;margin:0 0 12px;font-family:Inter,sans-serif;font-weight:800;line-height:1.25}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.opt{display:flex;gap:12px;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;font-size:15px;line-height:1.45;transition:border-color .15s,transform .15s,background .15s;position:relative}
+.opt:hover:not(:disabled){border-color:var(--red);transform:translateY(-1px)}
+.opt .lt{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:Anton,sans-serif;font-size:19px;background:var(--track);color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--panel2)}
+.opt[aria-pressed=true] .lt{background:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.55}
+.opt .vt{display:block;margin-top:8px;font-size:12px;font-weight:800}
+.lockrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.lockrow .hint{font-size:13px;color:var(--mute)}
+.reveal{margin-top:18px;border-radius:18px;border:2px solid var(--line);overflow:hidden;animation:rise .45s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.rv-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 18px;background:var(--panel2)}
+.vbadge{font-family:Anton,sans-serif;font-size:30px;line-height:1}
+.vpts{margin-left:auto;text-align:right}
+.vpts b{font-family:Anton,sans-serif;font-size:34px;line-height:1;display:block}
+.vpts span{font-size:12px;color:var(--mute)}
+.rv-why{padding:4px 18px 0;font-size:16px;max-width:76ch}
+.impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;padding:14px 18px 18px}
+.imp{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.imp .il{font-size:13px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
+.imp .iv{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.imp .iv s{color:var(--mute);font-weight:600;text-decoration:none;font-size:15px}
+.rv-next{display:flex;justify-content:flex-end;padding:0 18px 18px}
+/* final */
+.fin{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:20px}
+@media(max-width:700px){.fin{grid-template-columns:minmax(0,1fr)}}
+.ring{position:relative;width:min(240px,70vw);aspect-ratio:1;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .rc b{font-family:Anton,sans-serif;font-size:72px;line-height:1}
+.ring .rc span{font-size:13px;color:var(--mute)}
+.grade{font-size:clamp(30px,3.6vw,44px)}
+.brk{display:grid;gap:10px;margin-top:14px}
+.brk .bt{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.brk .bt b{font-variant-numeric:tabular-nums}
+.brk .tr{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.brk .tr i{display:block;height:100%;background:var(--data);border-radius:5px;transition:width 1s}
+.path{display:grid;gap:8px}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.pr .pn{font-family:Anton,sans-serif;font-size:22px;color:var(--red)}
+.pr .pq{font-size:13px;color:var(--mute)}
+.pr .pc{font-size:15px;font-weight:600}
+.pr .pp{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.pr .pp small{display:block;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.factions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+</style>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(640px,94vw);background:var(--panel);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(20,0,0,.55)}
+.dh{background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);padding:16px 20px;display:flex;align-items:center;gap:10px}
+.dh h3{font-size:26px;color:var(--red)}
+.dh button{margin-left:auto;background:none;border:0;color:var(--ink);font-size:26px;width:44px;height:44px}
+.db{padding:18px 20px;display:grid;gap:12px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute)}
+.drop.over{border-color:var(--ink);color:var(--ink)}
+.drop b{color:var(--ink)}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--panel2)}
+.msg{font-size:14px;border-radius:10px;padding:10px 12px}
+.msg.err{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.msg.ok{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.brow{display:flex;gap:8px;flex-wrap:wrap}
+.lb{display:grid;gap:8px}
+.lbr{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center}
+.lbr .rk{font-family:Anton,sans-serif;font-size:24px;color:var(--red)}
+.lbr .nm{font-weight:700}
+.lbr .nm small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.lbr .sc{font-family:Anton,sans-serif;font-size:28px}
+.lbr .tr{grid-column:2/4;height:6px;background:var(--track);border-radius:3px;overflow:hidden;margin-top:-6px}
+.lbr .tr i{display:block;height:100%;background:var(--data)}
+.small{font-size:13px;color:var(--mute)}
+</style>
+
+<dialog id="dlgLoad" aria-label="Load question pack">
+  <div class="dh"><h3>Load question pack</h3><button data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <p class="small" style="margin:0">A question pack is one JSON file holding the case, every team's deck analysis and their three branching rounds. Drop it here, choose it, or paste it.</p>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".json,application/json" hidden><b>Choose a .json file</b> or drop it here</label>
+    <textarea id="paste" placeholder="…or paste the pack JSON here" aria-label="Paste pack JSON"></textarea>
+    <div id="loadMsg"></div>
+    <div class="brow">
+      <button class="btn pri" id="btnPaste">Load pasted JSON</button>
+      <button class="btn" id="btnCopy">Copy current pack as template</button>
+      <button class="btn" id="btnSample">Restore sample pack</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgBoard" aria-label="Leaderboard">
+  <div class="dh"><h3>Leaderboard</h3><button data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <div class="lb" id="lbList"></div>
+    <div class="brow"><button class="btn" id="btnClear">Clear scores</button><span class="small" id="lbNote">Scores are kept in this browser only.</span></div>
+  </div>
+</dialog>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script type="application/json" id="sample-pack">{"schema": "prodx-teardown/v1", "id": "nukkad-round2", "title": "Nukkad Technologies: Situational Analysis", "event": "ProdX, IIM Raipur", "scoring": {"decisionWeight": 70, "kpiWeight": 30}, "case": {"company": "Nukkad Technologies", "title": "Orders are growing. Customers are not coming back.", "subtitle": "Round 2 case file: Blueprint Brief. Quick commerce, consumer app. Fictional company; all figures illustrative.", "question": "Why are customers not coming back, and what should the product team do first?", "sections": [{"heading": "The case in 30 seconds", "blocks": [{"type": "p", "text": "Nukkad is growing, but fewer new users return, deliveries are slower and complaints are rising. The team has one quarter and limited engineers. Decide what the real problem is and what to build first."}]}, {"heading": "Company profile", "blocks": [{"type": "p", "text": "Nukkad Technologies Pvt. Ltd. is a Jaipur-headquartered quick-commerce app founded in 2021. It delivers groceries and daily essentials in about 30 minutes from 63 dark stores across 9 tier-2 and tier-3 cities. Its bet: smaller cities have fewer rivals, lower rents and loyal neighbourhood habits. The product and tech team has 3 PMs, 2 designers and 18 engineers."}, {"type": "stats", "items": [{"label": "Monthly active users", "value": "14 lakh"}, {"label": "Orders per month", "value": "21 lakh"}, {"label": "Avg. order value", "value": "₹312"}, {"label": "Contribution per order", "value": "−₹11", "tone": "bad"}, {"label": "Cash on hand", "value": "₹118 cr"}, {"label": "Burn / runway", "value": "₹9 cr · ~13 mo"}]}, {"type": "callout", "title": "Board mandate (next four quarters)", "text": "Lift month-1 retention back to 50%, reach positive contribution per order, and arrive at the Series B (planned in about 9 months) with a growth story investors believe."}]}, {"heading": "How the product works today", "blocks": [{"type": "p", "text": "A user browses, builds a cart and sees a delivery promise (for example \"28 min\"). The nearest dark store picks the order, a rider delivers it, and support is available through in-app chat."}, {"type": "table", "headers": ["Product area", "Current state"], "rows": [["Delivery promise", "ETA at checkout comes from a fixed distance-based rule. It does not use live store load or rider availability."], ["Out-of-stock items", "Dark store staff cancel or substitute items by hand. The user is told only after the order is packed."], ["Support", "Chat only, first handled by a bot. Order-linked issues are logged as free-text tickets, with no refund automation."], ["Nukkad Business (pilot)", "About 4,200 local shops and eateries order through the consumer app. No bulk cart, repeat-order list, invoicing or credit."]]}, {"type": "table", "title": "User segments (FY26)", "headers": ["Segment", "Order share", "AOV", "M1 retention", "What we know"], "rows": [["Households", "58%", "₹410", "47%", "Plan weekly top-ups. Most affected by late and partial deliveries."], ["Students & young professionals", "31%", "₹210", "33%", "Small baskets, price-driven, switch apps easily."], ["Local shops & eateries (pilot)", "11%", "₹1,150", "61%", "Highest value and retention, but served by a consumer workaround."]]}, {"type": "callout", "title": "Funnel", "text": "38% of installs place a first order. Only 44% of first-time buyers order again within 14 days."}]}, {"heading": "What the board is seeing", "blocks": [{"type": "table", "headers": ["Metric", "12 months ago", "Now"], "rows": [["Month-1 retention", "52%", "41%"], ["Orders delivered within promised time", "84%", "71%"], ["Order cancellations", "5.1%", "8.4%"], ["Support tickets per 100 orders", "3.9", "6.8"], ["Orders per monthly active user", "1.9", "1.5"], ["App store rating", "4.1", "3.7"]]}, {"type": "quotes", "items": ["The app says 25 minutes and then it takes 50. I stopped trusting it.", "Half my order was missing and chat support took a day to reply.", "I run a tea stall. I need 40 items a week, not 4 every day. Why can't I just reorder?", "I only open Nukkad when there is a coupon. (student user)"]}, {"type": "callout", "title": "The roadmap problem", "text": "Last quarter the team shipped 11 features: new coupons, a wishlist, dark mode, a loyalty-points screen, referral tweaks and others. Only two moved a core metric. The backlog holds 60+ requests from sales, operations, the CEO and users. Nobody agrees on what to build next."}]}, {"heading": "Market and peer context", "blocks": [{"type": "table", "headers": ["Player", "Context to research"], "rows": [["Blinkit", "Part of Eternal (formerly Zomato). Dark-store network, assortment and ETA communication."], ["Swiggy Instamart", "Part of Swiggy. Cross-sell with food delivery and smaller-city expansion."], ["Zepto", "Independent, venture-funded. Unit economics, cities and how it handles stock-outs."], ["BigBasket", "Part of Tata Digital. Slotted vs instant delivery, repeat-order behaviour."], ["Neighbourhood kiranas", "Informal competitors with credit, relationships and a phone call. B2B ordering apps for kiranas."]]}]}, {"heading": "Deliverable", "blocks": [{"type": "list", "items": ["Understanding: the business, its users and its constraints. State your assumptions.", "Key insights: what the data and user signals tell you. Separate facts from interpretation.", "Problem identification: the one problem worth solving first, why it beats the alternatives, how you'd know it's solved.", "Proposed product approach: what to build or test first, for whom, sequence, the metric you'd watch, and the biggest risk."]}, {"type": "p", "text": "Four slides, 16:9. Judged on quality of analysis (30%), structured thinking (25%), proposed approach (25%) and product understanding (20%)."}]}, {"heading": "Glossary", "blocks": [{"type": "table", "headers": ["Term", "Meaning"], "rows": [["Dark store", "A small warehouse used only for fulfilling online orders."], ["MAU", "Monthly active users: distinct users who open the app in a month."], ["AOV", "Average order value."], ["Month-1 retention", "Share of new users who order again in the month after their first order."], ["Contribution per order", "Revenue minus direct costs (items, delivery, packing, payment fees, discounts)."], ["Runway", "Months the company can operate on its cash at the current burn rate."]]}]}]}, "defaultKpis": [{"id": "por", "label": "Perfect Order Rate", "short": "POR", "unit": "%", "decimals": 0, "baseline": 60, "target": 80, "better": "up"}, {"id": "ontime", "label": "On-time delivery", "short": "On-time", "unit": "%", "decimals": 0, "baseline": 71, "target": 85, "better": "up"}, {"id": "cancel", "label": "Cancellations", "short": "Cancels", "unit": "%", "decimals": 1, "baseline": 8.4, "target": 5.5, "better": "down"}, {"id": "tickets", "label": "Tickets per 100 orders", "short": "Tickets", "unit": "", "decimals": 1, "baseline": 6.8, "target": 4.5, "better": "down"}, {"id": "m1", "label": "M1 retention", "short": "M1 ret.", "unit": "%", "decimals": 0, "baseline": 41, "target": 45, "better": "up"}, {"id": "contrib", "label": "Contribution per order", "short": "Contrib.", "unit": "₹", "decimals": 0, "baseline": -11, "target": -5, "better": "up"}, {"id": "conv", "label": "Checkout conversion vs today", "short": "Checkout", "unit": "pts", "decimals": 1, "baseline": 0, "target": -3, "better": "up", "guardrail": true}, {"id": "buffer", "label": "Cash buffer after Series B", "short": "Buffer", "unit": "mo", "decimals": 1, "baseline": 4, "target": 4, "better": "up"}], "teams": [{"id": "team-apex", "name": "Team APEX", "deck": "TeamAPEX_Round2.pdf", "thesis": "Honest Promise: fix the broken delivery promise first. It moves retention and margin together.", "northStar": "Perfect Order Rate (new households, first 3 orders)", "analysis": {"summary": "APEX reads Nukkad's decline as a supply-side reliability failure, not a feature gap. Users leave because the app promises a time and a basket it cannot see, then fails to recover when it breaks. Their plan freezes the backlog, puts all 18 engineers into three reliability builds over 13 weeks, and judges everything on one metric: Perfect Order Rate.", "stats": [{"label": "Buffer before Series B", "value": "~4 mo", "note": "13 mo runway vs raise in ~9"}, {"label": "Late orders a month", "value": "6.1 lakh", "note": "21 lakh × 29% late"}, {"label": "Orders per store per day", "value": "~1,111", "note": "vs <1,000 typical tier-2"}, {"label": "Perfect Order Rate today", "value": "~60%", "note": "team estimate", "tone": "bad"}], "bets": [{"title": "Live ETA Engine", "team": "Pod A · 6 engineers", "moves": "On-time 71% → 85%", "points": ["ETA from live store queue and rider availability, not distance", "Honest range (\"25–35 min\")", "Offer a slot when a store is saturated"]}, {"title": "Stock-Truth Cart", "team": "Pod B · 5 engineers", "moves": "Cancellations 8.4% → ≤5.5%", "points": ["Picker marks a stock-out in one tap; item hides in real time", "Per-item choice: substitute or refund", "User hears before packing, not after"]}, {"title": "One-Tap Fix", "team": "Pod C · 4 engineers", "moves": "Tickets 6.8 → ≤4.5 per 100", "points": ["Order-linked issue flow, no free text", "Instant wallet refund under a ₹100 cap", "Proactive \"we're late\" note with delay credit"]}], "charts": [{"type": "beforeAfter", "title": "All six board metrics got worse", "subtitle": "12 months ago vs now", "labels": ["12 mo ago", "Now"], "rows": [{"label": "On-time delivery", "before": 84, "after": 71, "unit": "%", "better": "up"}, {"label": "Cancellations", "before": 5.1, "after": 8.4, "unit": "%", "better": "down"}, {"label": "Tickets / 100 orders", "before": 3.9, "after": 6.8, "unit": "", "better": "down"}, {"label": "M1 retention", "before": 52, "after": 41, "unit": "%", "better": "up"}, {"label": "Orders per MAU", "before": 1.9, "after": 1.5, "unit": "", "better": "up"}, {"label": "App rating", "before": 4.1, "after": 3.7, "unit": "", "better": "up"}]}, {"type": "funnel", "title": "The leak is after the first order", "subtitle": "Per 100 installs", "steps": [{"label": "Install", "value": 100}, {"label": "First order", "value": 38}, {"label": "Reorder in 14 days", "value": 17}], "note": "56% of first-time buyers don't come back within 14 days."}, {"type": "grouped", "title": "Households carry the business", "subtitle": "Share of orders vs estimated share of GMV", "unit": "%", "series": ["Share of orders", "Est. GMV share"], "rows": [{"label": "Households", "values": [58, 55]}, {"label": "Students", "values": [31, 15]}, {"label": "Local shops", "values": [11, 30]}]}, {"type": "targets", "title": "What \"solved\" looks like", "subtitle": "Today, end-of-quarter target and 4-quarter board goal", "rows": [{"label": "Perfect Order Rate", "today": 60, "target": 80, "goal": 88, "unit": "%", "better": "up"}, {"label": "On-time delivery", "today": 71, "target": 85, "goal": 90, "unit": "%", "better": "up"}, {"label": "Cancellations", "today": 8.4, "target": 5.5, "goal": 4, "unit": "%", "better": "down"}, {"label": "Tickets / 100", "today": 6.8, "target": 4.5, "goal": 3.5, "unit": "", "better": "down"}, {"label": "M1 retention", "today": 41, "target": 45, "goal": 50, "unit": "%", "better": "up"}]}, {"type": "waterfall", "title": "Path to positive contribution", "subtitle": "₹ per order, team estimate", "unit": "₹", "start": {"label": "Today", "value": -11}, "steps": [{"label": "Fewer refunds & re-picks", "delta": 4}, {"label": "Coupons → delay credits", "delta": 5}, {"label": "Bigger repeat baskets", "delta": 3}], "end": {"label": "Q+2"}}, {"type": "allocation", "title": "18 engineers, three bets", "subtitle": "Pod split", "unit": " eng.", "items": [{"label": "Live ETA", "value": 6}, {"label": "Stock-Truth", "value": 5}, {"label": "One-Tap Fix", "value": 4}, {"label": "Platform", "value": 3}]}, {"type": "timeline", "title": "13-week sequence: fastest wins first", "weeks": 13, "rows": [{"label": "Event tracking & POR baseline", "start": 1, "end": 2}, {"label": "One-Tap Fix: build → all cities", "start": 2, "end": 6}, {"label": "Stock-Truth Cart: build → pilot", "start": 3, "end": 8}, {"label": "Live ETA: build → A/B pilot", "start": 4, "end": 10}, {"label": "Roll out to 9 cities + tune", "start": 11, "end": 13}], "gates": [{"week": 6, "label": "Gate 1: refund abuse <1%"}, {"week": 10, "label": "Gate 2: POR +8 pts, checkout drop ≤3 pts"}]}], "notDoing": ["More student coupons", "Full Nukkad Business build", "New nice-to-have features", "New dark stores"], "strengths": ["One problem, one north star. Perfect Order Rate ties on-time, complete and no-ticket into a single number the board can track.", "Sharp facts-vs-interpretation split, with the stock-out maths shown (1 − 0.98¹⁵ ≈ 26% chance of a gap).", "Names the biggest risk (honest ETAs cutting conversion) and sets a ≤3 pt guardrail with gates at weeks 6 and 10."], "probes": ["Live ETA ships last but carries the biggest metric jump (71% → 85%). Is that reachable in a 3-week rollout?", "Shops show 61% retention and ~30% of GMV, yet Business is parked. Is that leaving the easiest retention win on the table?", "The +₹12 contribution bridge rests on team assumptions. Which piece breaks first if refunds get abused?"]}, "start": "q1", "questions": {"q1": {"round": 1, "week": "Week 8", "title": "The honest ETA scares buyers", "scenario": "Live ETA is in A/B in Jaipur. In test stores, on-time delivery has jumped from 71% to 82%. But during the 6–9 pm peak the engine now shows ranges like \"35–50 min\", and checkout conversion is down 4.5 points, past your 3-point guardrail. Sales wants it rolled back before the festive weekend.", "prompt": "What do you do with Live ETA?", "options": [{"id": "A", "text": "Roll it back. Restore the distance rule and move Pod A onto Stock-Truth Cart.", "points": 5, "verdict": "poor", "rationale": "You protect conversion this week but undo the core of your own thesis. The promise goes back to being blind, late orders return, and the retention case for the Series B loses its main engine.", "deltas": {"por": 2, "ontime": 1, "cancel": -0.6, "tickets": -0.4, "m1": 0, "contrib": 1, "conv": 0}, "next": "q2b"}, {"id": "B", "text": "Hold the rollout. At peak, switch saturated stores to slots (\"by 7:30 pm\") with a ₹15 late credit, narrow the range width, and re-test for two weeks.", "points": 30, "verdict": "strong", "rationale": "This is the mitigation the deck itself promised: ranges and slots instead of broken promises, with the guardrail respected. Conversion recovers most of the drop while on-time gains hold. Reliability and trust grow together.", "deltas": {"por": 9, "ontime": 11, "cancel": -0.4, "tickets": -0.6, "m1": 2, "contrib": 2, "conv": -2}, "next": "q2a"}, {"id": "C", "text": "Override the guardrail and scale Live ETA to all 9 cities now. On-time is the north star.", "points": 15, "verdict": "risky", "rationale": "On-time climbs further, but you broke the guardrail you set for the board. Lost checkouts cancel out part of the retention gain, and the team learns that guardrails are negotiable.", "deltas": {"por": 10, "ontime": 13, "cancel": 0, "tickets": -0.3, "m1": 1, "contrib": 1, "conv": -5, "buffer": -0.5}, "next": "q2a"}, {"id": "D", "text": "Keep the engine but show only the lower end of the range (\"35 min\") to protect conversion.", "points": 0, "verdict": "poor", "rationale": "This rebuilds the exact broken promise the deck diagnosed, now with live data behind it. Conversion holds briefly, but late-vs-promised gets worse and tickets rise.", "deltas": {"por": -2, "ontime": -3, "tickets": 0.8, "m1": -2, "contrib": -1, "conv": 1}, "next": "q2b"}]}, "q2a": {"round": 2, "week": "Week 10", "title": "Refunds are being gamed", "event": {"headline": "Stock-Truth Cart pilot goes live: cancellations fall in pilot stores.", "deltas": {"cancel": -2, "por": 3}}, "scenario": "One-Tap Fix is live in all cities and ticket volume is falling fast. But refund abuse has hit 1.6% of orders, above your 1% Gate 1 threshold. It is concentrated in a small set of student accounts claiming \"missing item\" on almost every order. Refund ₹ per order is eating into contribution.", "prompt": "How do you handle instant refunds?", "options": [{"id": "A", "text": "Switch off instant refunds. Send every claim back to manual review.", "points": 5, "verdict": "poor", "rationale": "Abuse stops, but so does the recovery loop that keeps new households. Tickets bounce back and the 'chat took a day' problem returns.", "deltas": {"tickets": 1.2, "por": -2, "m1": -2, "contrib": 1.5}, "next": "q3"}, {"id": "B", "text": "Risk-tier it. Auto-approve for new households in their first 3 orders; require photo proof for repeat claimers; cut the cap to ₹60 for low-trust accounts.", "points": 35, "verdict": "strong", "rationale": "Protects the segment where retention is decided while closing the hole. Abuse drops under 1%, Gate 1 passes, and refund cost per order falls.", "deltas": {"tickets": -1.5, "por": 4, "m1": 2, "contrib": 2}, "next": "q3"}, {"id": "C", "text": "Accept it as the price of trust. Treat abuse as acquisition cost and keep scaling.", "points": 12, "verdict": "risky", "rationale": "Users love it, and so do abusers. Ticket and retention gains are real, but contribution moves the wrong way and the board sees a failed gate.", "deltas": {"tickets": -1.8, "por": 4, "m1": 2, "contrib": -3, "buffer": -0.5}, "next": "q3"}, {"id": "D", "text": "Lower the instant-refund cap to ₹30 for everyone.", "points": 20, "verdict": "okay", "rationale": "A blunt fix that works on cost. Honest households with a bigger missing item now hit friction, so part of the recovery value is lost.", "deltas": {"tickets": -0.6, "por": 2, "m1": 0.5, "contrib": 1}, "next": "q3"}]}, "q2b": {"round": 2, "week": "Week 10", "title": "Gate 2 is missed", "event": {"headline": "Stock-Truth Cart pilot goes live: cancellations fall in pilot stores.", "deltas": {"cancel": -2, "por": 3}}, "scenario": "Without a live promise, on-time delivery is stuck near 72% and Perfect Order Rate is up only a few points, short of the +8 needed at Gate 2. The CEO proposes a retention blitz: free delivery plus a ₹75 coupon on every household's first 3 orders.", "prompt": "What is your next move?", "options": [{"id": "A", "text": "Run the coupon blitz for households.", "points": 0, "verdict": "poor", "rationale": "This is the demand lever on a supply problem that the deck warned against. Retention rents a bump, contribution falls further and the buffer shrinks.", "deltas": {"m1": 3, "contrib": -6, "buffer": -1}, "next": "q3"}, {"id": "B", "text": "Bring back Live ETA in peak-hour mode only, with slots for saturated stores, under the 3-point guardrail.", "points": 30, "verdict": "strong", "rationale": "A late but correct recovery. You lose weeks, yet the promise becomes honest where it breaks most, and on-time moves.", "deltas": {"ontime": 9, "por": 7, "m1": 2, "conv": -1.5, "contrib": 1}, "next": "q3"}, {"id": "C", "text": "Pivot Pod A to a Nukkad Business bulk cart for the 4,200 shops.", "points": 10, "verdict": "risky", "rationale": "Shops retain well, but this abandons the diagnosed problem midway. Households, 55% of GMV, keep getting late orders.", "deltas": {"m1": 1, "contrib": 1, "buffer": -0.3}, "next": "q3"}, {"id": "D", "text": "Stay the course: finish Stock-Truth and One-Tap Fix, revisit ETA next quarter.", "points": 12, "verdict": "okay", "rationale": "Safe and focused, but on-time, the biggest contributor to imperfect orders, stays broken through the Series B window.", "deltas": {"por": 2, "tickets": -0.5}, "next": "q3"}]}, "q3": {"round": 3, "week": "Week 12", "title": "Blinkit lands in Jaipur", "event": {"headline": "Blinkit announces 20 dark stores in Jaipur next quarter.", "deltas": {"m1": -1}}, "scenario": "Series B conversations start in six weeks. Investors ask how Nukkad holds tier-2 against a giant entering its home city. At the same time, 300 shops on the pilot ask for bulk ordering and credit.", "prompt": "What becomes the Series B story?", "options": [{"id": "A", "text": "Launch full Nukkad Business with in-house credit and GST invoicing this quarter.", "points": 8, "verdict": "risky", "rationale": "Shops are valuable, but in-house credit puts balance-sheet risk on a 13-month runway. The deck itself said to test demand first.", "deltas": {"contrib": 1, "m1": 1, "buffer": -2}, "next": null}, {"id": "B", "text": "Match Blinkit: a 10-minute promise and 8 new dark stores in Jaipur.", "points": 0, "verdict": "poor", "rationale": "Speed you cannot keep, funded by capex you cannot afford. The honest promise gets broken again and the buffer collapses.", "deltas": {"ontime": -4, "por": -3, "contrib": -2, "buffer": -2.5}, "next": null}, {"id": "C", "text": "Scale the reliability stack to all 9 cities. Run an ops-only WhatsApp reorder pilot for 50 shops with a partner NBFC. Pitch recovered cohorts.", "points": 35, "verdict": "strong", "rationale": "Local trust is the moat a giant cannot copy quickly. Reliability compounds across cities, B2B demand is tested at zero code, and credit risk stays off the balance sheet.", "deltas": {"por": 5, "ontime": 3, "cancel": -0.8, "tickets": -0.6, "m1": 2, "contrib": 3, "buffer": 0.5}, "next": null}, {"id": "D", "text": "Launch \"Nukkad Pass\": ₹99 a month for free delivery to lock households in.", "points": 15, "verdict": "okay", "rationale": "Subscriptions lift frequency, but free delivery deepens the per-order loss before contribution is positive. Investors will ask what the pass is masking.", "deltas": {"m1": 2, "contrib": -2, "buffer": -0.3}, "next": null}]}}}]}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v)||0;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const SAMPLE=JSON.parse(document.getElementById('sample-pack').textContent);
+const VERD={strong:{l:'Strong call',c:'good',i:'✓'},okay:{l:'Defensible',c:'info',i:'≈'},risky:{l:'Risky',c:'warn',i:'!'},poor:{l:'Poor call',c:'bad',i:'✕'}};
+let pack=null, team=null, S=null, view=store.get('prodx-view')||'split';
+
+/* ---------- validation ---------- */
+function validate(p){
+  const e=[];
+  if(!p||typeof p!=='object')return['Not a JSON object.'];
+  if(!Array.isArray(p.teams)||!p.teams.length)e.push('"teams" must be a non-empty array.');
+  (p.teams||[]).forEach((t,i)=>{
+    const n=t.name||('team #'+(i+1));
+    if(!t.id)e.push(n+': missing "id".');
+    const k=t.kpis||p.defaultKpis;
+    if(!Array.isArray(k)||!k.length)e.push(n+': no KPIs (set "defaultKpis" or team "kpis").');
+    const q=t.questions||{};
+    if(!q[t.start])e.push(n+': "start" does not name a question.');
+    Object.entries(q).forEach(([id,x])=>{
+      if(!Array.isArray(x.options)||x.options.length<2)e.push(n+' / '+id+': needs at least 2 options.');
+      (x.options||[]).forEach(o=>{if(o.next&&!q[o.next])e.push(n+' / '+id+' / '+o.id+': "next" points to missing question "'+o.next+'".')});
+    });
+  });
+  return e;
+}
+
+/* ---------- formatting ---------- */
+const kpis=()=>team.kpis||pack.defaultKpis;
+function fmt(k,v){
+  const d=k.decimals??0, a=Math.abs(v).toFixed(d), s=v<0?'−':'';
+  if(k.unit==='%')return s+a+'%';
+  if(k.unit==='₹')return s+'₹'+a;
+  if(k.unit==='pts')return (v>0?'+':s)+a+' pts';
+  if(k.unit)return s+a+' '+k.unit;
+  return s+a;
+}
+function fmtD(k,d){
+  const dec=Math.max(k.decimals??0,Math.abs(d)%1?1:0), a=Math.abs(d).toFixed(dec), s=d>0?'+':'−';
+  if(k.unit==='%'||k.unit==='pts')return s+a+' pts';
+  if(k.unit==='₹')return s+'₹'+a;
+  return s+a+(k.unit?' '+k.unit:'');
+}
+const better=(k,d)=>k.better==='down'?d<0:d>0;
+const meets=(k,v)=>k.better==='down'?v<=k.target+1e-9:v>=k.target-1e-9;
+const tgtTxt=k=>(k.guardrail?'Guardrail ':'Target ')+(k.better==='down'?'≤ ':'≥ ')+fmt(k,k.target);
+function credit(k,b,f){
+  if(meets(k,f))return 1;
+  const span=k.target-b;
+  if(k.better!=='down'&&span>0)return Math.max(0,Math.min(1,(f-b)/span));
+  if(k.better==='down'&&span<0)return Math.max(0,Math.min(1,(b-f)/(b-k.target)));
+  return 0;
+}
+const dchip=(k,d)=>`<span class="dchip ${better(k,d)?'good':'bad'}">${d>0?'▲':'▼'} ${esc(k.short||k.label)} ${esc(fmtD(k,d))}</span>`;
+
+/* ---------- case window ---------- */
+function blockHTML(b){
+  switch(b.type){
+    case 'p':return `<p>${esc(b.text)}</p>`;
+    case 'stats':return `<div class="stats">${(b.items||[]).map(s=>`<div class="stat"><div class="v ${s.tone==='bad'?'bad':''}">${esc(s.value)}</div><div class="l">${esc(s.label)}</div></div>`).join('')}</div>`;
+    case 'table':return `${b.title?`<div class="tcap">${esc(b.title)}</div>`:''}<table class="stack"><thead><tr>${(b.headers||[]).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${(b.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    case 'quotes':return `<div class="quotes">${(b.items||[]).map(q=>`<q>${esc(q)}</q>`).join('')}</div>`;
+    case 'callout':return `<div class="callout">${b.title?`<b>${esc(b.title)}</b>`:''}${esc(b.text)}</div>`;
+    case 'list':return `<ul class="clist">${(b.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;
+    default:return '';
+  }
+}
+function renderCase(){
+  const c=pack.case||{};
+  $('#caseCo').textContent=c.company?'· '+c.company:'';
+  const secs=c.sections||[];
+  $('#caseBody').innerHTML=`
+   <div class="case-hero"><div class="co">${esc(c.company)}</div><h2>${esc(c.title)}</h2><p>${esc(c.subtitle)}</p>
+   ${c.question?`<div class="cq"><span>The case question</span>${esc(c.question)}</div>`:''}</div>
+   <nav class="cnav" aria-label="Case sections">${secs.map((s,i)=>`<button data-sec="${i}">${esc(s.heading)}</button>`).join('')}</nav>
+   ${secs.map((s,i)=>`<section class="csec" id="csec${i}"><h3>${esc(s.heading)}</h3>${(s.blocks||[]).map(blockHTML).join('')}</section>`).join('')}`;
+}
+
+/* ---------- charts ---------- */
+const v1=(v,u)=>(v<0?'−':'')+(u==='₹'?'₹':'')+Math.abs(v)+(u==='%'?'%':u&&u!=='₹'?u:'');
+const CH={
+  beforeAfter(c){
+    const lab=c.labels||['Before','After'];
+    return `<div class="legend"><span><i style="background:var(--c2)"></i>${esc(lab[0])}</span><span><i style="background:var(--data)"></i>${esc(lab[1])}</span></div>`+
+    (c.rows||[]).map(r=>{const m=Math.max(r.before,r.after)*1.15||1,d=+(r.after-r.before).toFixed(2),g=r.better==='down'?d<0:d>0;
+      const pct=r.before?Math.round(Math.abs(d)/r.before*100):0;
+      return `<div class="ba-row"><div class="ba-l">${esc(r.label)}<span class="chg ${g?'good':'bad'}">${g?'▲ better':'▼ worse'} · ${pct}%</span></div>
+      <div class="bars"><div class="bl" data-tip="${esc(lab[0]+': '+v1(r.before,r.unit))}"><div class="bar s2" style="width:${r.before/m*100}%"></div>${esc(v1(r.before,r.unit))}</div>
+      <div class="bl" data-tip="${esc(lab[1]+': '+v1(r.after,r.unit))}"><div class="bar" style="width:${r.after/m*100}%"></div><b>${esc(v1(r.after,r.unit))}</b></div></div></div>`}).join('');
+  },
+  funnel(c){
+    const s=c.steps||[],f=s[0]?.value||1;
+    return `<div class="fun">${s.map((x,i)=>`${i?`<div class="fr"><span class="fc">↓ ${Math.round(x.value/s[i-1].value*100)}% carry on</span></div>`:''}<div class="fr" data-tip="${esc(x.label+': '+x.value)}"><div class="fb" style="width:${Math.max(12,x.value/f*100)}%">${esc(x.value)}</div><span class="fl">${esc(x.label)}</span></div>`).join('')}</div>`;
+  },
+  grouped(c){
+    const ser=c.series||[],m=Math.max(...(c.rows||[]).flatMap(r=>r.values))*1.15||1;
+    return `<div class="legend">${ser.map((n,i)=>`<span><i style="background:${i?'var(--c2)':'var(--data)'}"></i>${esc(n)}</span>`).join('')}</div>`+
+    (c.rows||[]).map(r=>`<div class="ba-row"><div class="ba-l">${esc(r.label)}</div><div class="bars">${r.values.map((v,i)=>`<div class="bl" data-tip="${esc(r.label+' · '+(ser[i]||'')+': '+v1(v,c.unit))}"><div class="bar ${i?'s2':''}" style="width:${v/m*100}%"></div>${i?'':'<b>'}${esc(v1(v,c.unit))}${i?'':'</b>'}</div>`).join('')}</div></div>`).join('');
+  },
+  targets(c){
+    return `<div class="legend"><span><i style="background:var(--ink);border-radius:50%"></i>Today</span><span><i style="background:var(--red);transform:rotate(45deg) scale(.8)"></i>Quarter target</span><span><i style="border:2px solid var(--ink);border-radius:50%;width:8px;height:8px"></i>Board goal</span><span>Right = better</span></div>`+
+    (c.rows||[]).map(r=>{const vs=[r.today,r.target,r.goal],lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.12||1,L=lo-pad,H=hi+pad;
+      const p=v=>{const x=(v-L)/(H-L)*100;return r.better==='down'?100-x:x};
+      const a=Math.min(p(r.today),p(r.target)),b=Math.max(p(r.today),p(r.target));
+      return `<div class="trow"><div class="tl">${esc(r.label)}<span>${esc(v1(r.today,r.unit))} → ${esc(v1(r.target,r.unit))} → ${esc(v1(r.goal,r.unit))}</span></div>
+      <div class="track"><div class="gap" style="left:${a}%;width:${b-a}%"></div><i class="mk t" style="left:${p(r.today)}%" data-tip="${esc('Today: '+v1(r.today,r.unit))}"></i><i class="mk q" style="left:${p(r.target)}%" data-tip="${esc('Quarter target: '+v1(r.target,r.unit))}"></i><i class="mk g" style="left:${p(r.goal)}%" data-tip="${esc('Board goal: '+v1(r.goal,r.unit))}"></i></div></div>`}).join('');
+  },
+  waterfall(c){
+    let cum=num(c.start?.value);const cols=[{l:c.start?.label||'Start',a:0,b:cum,t:'s',v:cum}];
+    (c.steps||[]).forEach(s=>{cols.push({l:s.label,a:cum,b:cum+s.delta,t:s.delta>=0?'up':'dn',v:s.delta,d:1});cum+=s.delta});
+    cols.push({l:c.end?.label||'End',a:0,b:cum,t:'end',v:cum});
+    const all=cols.flatMap(x=>[x.a,x.b]),lo0=Math.min(0,...all),hi0=Math.max(0,...all),pd=((hi0-lo0)||1)*.14,lo=lo0-pd,hi=hi0+pd,R=hi-lo,y=v=>(hi-v)/R*100;
+    const lbl=x=>((x.d||x.t==='end')&&x.v>0?'+':'')+v1(x.v,c.unit);
+    return `<div class="wf"><div class="zero" style="top:${y(0)}%"></div>${cols.map(x=>{const t=y(Math.max(x.a,x.b)),h=Math.max(1.5,Math.abs(x.b-x.a)/R*100),neg=Math.max(x.a,x.b)<=0&&!x.d||x.t==='dn';
+      return `<div class="col" data-tip="${esc(x.l+': '+lbl(x))}"><div class="wb ${x.t==='up'?'up':x.t==='dn'?'dn':x.t==='end'?'end':''}" style="top:${t}%;height:${h}%"></div><div class="wv" style="${neg?`top:calc(${t+h}% + 2px)`:`top:calc(${t}% - 18px)`}">${esc(lbl(x))}</div></div>`}).join('')}</div>
+      <div class="wfl">${cols.map(x=>`<span>${esc(x.l)}</span>`).join('')}</div>`;
+  },
+  allocation(c){
+    const it=c.items||[],tot=it.reduce((a,b)=>a+b.value,0)||1,op=[100,74,52,34,22];
+    const col=i=>`color-mix(in srgb,var(--data) ${op[i%op.length]}%,var(--c2))`;
+    return `<div class="alloc">${it.map((x,i)=>`<div style="flex:${x.value};background:${col(i)}" data-tip="${esc(x.label+': '+x.value+(c.unit||''))}">${esc(x.value)}</div>`).join('')}</div>
+    <div class="akey">${it.map((x,i)=>`<span><i style="background:${col(i)}"></i>${esc(x.label)} · <b>${Math.round(x.value/tot*100)}%</b></span>`).join('')}</div>`;
+  },
+  timeline(c){
+    const n=c.weeks||12;
+    return `<div class="tl-grid"><span class="sp"></span><div class="tl-weeks" style="grid-template-columns:repeat(${n},1fr)">${Array.from({length:n},(_,i)=>`<span>W${i+1}</span>`).join('')}</div>
+    ${(c.rows||[]).map(r=>`<span class="tl-n">${esc(r.label)}</span><div class="tl-lane" style="--n:${n}" data-tip="${esc(r.label+': W'+r.start+'–W'+r.end)}"><div class="tb" style="left:${(r.start-1)/n*100}%;width:${(r.end-r.start+1)/n*100}%"></div>${(c.gates||[]).map(g=>`<i class="gt" style="left:${g.week/n*100}%"></i>`).join('')}</div>`).join('')}</div>
+    <div class="gates">${(c.gates||[]).map(g=>`<span><b>│ W${esc(g.week)}</b> ${esc(g.label)}</span>`).join('')}</div>`;
+  }
+};
+const chartHTML=c=>CH[c.type]?`<div class="chart ${c.type==='timeline'?'wide':''}"><h4>${esc(c.title)}</h4>${c.subtitle?`<div class="sub">${esc(c.subtitle)}</div>`:''}${CH[c.type](c)}${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`:'';
+
+/* ---------- arena ---------- */
+const rounds=()=>!team?1:Math.max(1,...Object.values(team.questions||{}).map(q=>num(q.round)));
+function steps(){
+  const n=rounds(),labs=['Deck analysis',...Array.from({length:n},(_,i)=>'Round '+(i+1)),'Final score'];
+  let cur=0;if(S){cur=S.step==='final'?n+1:S.step==='q'?(S.cur.locked?S.hist.length:S.hist.length+1):0}
+  $('#steps').innerHTML=team?labs.map((l,i)=>`<span class="${i===cur?'on':i<cur?'done':''}">${l}</span>`).join(''):'';
+}
+function fillTeams(){
+  const lb=store.get('prodx-lb:'+pack.id)||{};
+  $('#teamSel').innerHTML=`<option value="">Select a team's deck…</option>`+pack.teams.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.deck?' · '+esc(t.deck):''}${lb[t.id]?' · '+lb[t.id].score:''}</option>`).join('');
+  $('#teamSel').value=team?team.id:'';
+  $('#arenaSub').textContent='· '+pack.teams.length+' team'+(pack.teams.length>1?'s':'')+' loaded';
+}
+function empty(){
+  const lb=store.get('prodx-lb:'+pack.id)||{};
+  $('#stage').innerHTML=`<div class="empty"><h2>Pick a deck to begin</h2><p>Each team's deck opens with an analysis of what they proposed, then three situation rounds. Every call moves the KPIs, and the next round depends on it.</p>
+  <div class="tgrid">${pack.teams.map(t=>`<button class="tcard" data-team="${esc(t.id)}">${lb[t.id]?`<em>${lb[t.id].score}</em>`:''}<b>${esc(t.name)}</b><span>${esc(t.thesis||t.deck||'')}</span></button>`).join('')}</div></div>`;
+}
+function pickTeam(id){
+  team=pack.teams.find(t=>t.id===id)||null;S=null;
+  $('#teamSel').value=team?team.id:'';$('#btnRestart').hidden=!team;
+  if(!team){empty();steps();return}
+  renderAnalysis();
+}
+function renderAnalysis(){
+  S=null;steps();
+  const a=team.analysis||{};
+  $('#stage').innerHTML=`
+  <div class="ahead"><div class="k">${esc(team.deck||'')}</div><h2>${esc(team.name)}</h2>
+   ${team.thesis?`<p style="font-size:18px;font-weight:600">${esc(team.thesis)}</p>`:''}
+   ${team.northStar?`<span class="ns">North star · ${esc(team.northStar)}</span>`:''}
+   ${a.summary?`<p>${esc(a.summary)}</p>`:''}</div>
+  ${a.stats?`<div class="stats">${a.stats.map(s=>`<div class="stat"><div class="v ${s.tone==='bad'?'bad':''}">${esc(s.value)}</div><div class="l">${esc(s.label)}</div>${s.note?`<div class="n">${esc(s.note)}</div>`:''}</div>`).join('')}</div>`:''}
+  ${a.bets?`<h3 class="h3s">What they propose to build</h3><div class="bets">${a.bets.map(b=>`<div class="bet"><h4>${esc(b.title)}</h4><div class="pod">${esc(b.team||'')}</div><ul>${(b.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul><div class="mv">${esc(b.moves||'')}</div></div>`).join('')}</div>`:''}
+  ${a.notDoing?`<div class="chips" style="margin-top:10px"><span class="small" style="align-self:center">Not doing:</span>${a.notDoing.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:''}
+  ${a.charts?`<h3 class="h3s">Their numbers, charted</h3><div class="charts">${a.charts.map(chartHTML).join('')}</div>`:''}
+  ${(a.strengths||a.probes)?`<h3 class="h3s">Panel read</h3><div class="two">
+    ${a.strengths?`<div class="panel"><h4 class="good">✓ What holds up</h4><ul>${a.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    ${a.probes?`<div class="panel"><h4 class="warn">? Where we'll push</h4><ul>${a.probes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`:''}
+  <div class="cta"><div><h3>Situation round</h3><p>${rounds()} rounds · each decision moves ${kpis().length} KPIs · the next situation depends on the call</p></div><button class="btn" id="btnStart">Start Round 1 →</button></div>`;
+  $('#stage').scrollTop=0;
+}
+
+function startRounds(){
+  const vals={},ser={};kpis().forEach(k=>{vals[k.id]=num(k.baseline);ser[k.id]=[num(k.baseline)]});
+  S={step:'q',vals,ser,hist:[],pts:0,max:0};
+  goTo(team.start);
+}
+function apply(d){kpis().forEach(k=>{if(d&&d[k.id]!=null)S.vals[k.id]=+(S.vals[k.id]+num(d[k.id])).toFixed(3)})}
+function goTo(id){
+  const q=team.questions[id];
+  const before={...S.vals};if(q.event)apply(q.event.deltas);
+  S.cur={id,q,sel:null,locked:false,evBefore:before};S.step='q';
+  renderRound();steps();$('#stage').scrollTop=0;
+}
+function spark(k){
+  const pts=[...S.ser[k.id]];if(pts[pts.length-1]!==S.vals[k.id])pts.push(S.vals[k.id]);
+  const all=[...pts,k.target],lo=Math.min(...all),hi=Math.max(...all),R=(hi-lo)||1,n=Math.max(pts.length-1,1);
+  const Y=v=>26-((v-lo)/R)*22;
+  const d=pts.map((v,i)=>(i?'L':'M')+(i/n*100).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const last=pts[pts.length-1],ok=meets(k,last);
+  return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="${Y(k.target)}" y2="${Y(k.target)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="${ok?'var(--good)':'var(--data)'}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function board(flash){
+  return `<div class="kb" id="kb">${kpis().map(k=>{const v=S.vals[k.id],ok=meets(k,v),pr=credit(k,num(k.baseline),v);const f=flash&&flash[k.id]?(better(k,flash[k.id])?'flash-good':'flash-bad'):'';
+    return `<div class="kt ${f}" data-tip="${esc(k.label+': '+fmt(k,v)+' · '+tgtTxt(k)+' · start '+fmt(k,num(k.baseline)))}"><div class="kl">${esc(k.label)}</div><div class="kv">${esc(fmt(k,v))}</div>
+    <div class="kg"><span>${esc(tgtTxt(k))}</span>${ok?'<span class="ok">✓</span>':''}</div><div class="meter"><i class="${ok?'met':''}" style="width:${pr*100}%"></i></div>${spark(k)}</div>`}).join('')}</div>`;
+}
+function renderRound(){
+  const {q,sel,locked}=S.cur,K=kpis();
+  const ev=q.event?`<div class="event"><span class="et">Market signal</span><span class="eh">${esc(q.event.headline)}</span><div class="dchips">${K.filter(k=>num(q.event.deltas?.[k.id])).map(k=>dchip(k,num(q.event.deltas[k.id]))).join('')}</div></div>`:'';
+  const opt=q.options.find(o=>o.id===sel);
+  $('#stage').innerHTML=`${board(locked?opt.deltas:q.event?.deltas)}
+  <div class="rhead">Round ${locked?S.hist.length:S.hist.length+1} of ${rounds()} <span>${esc(q.week||'')}</span><span style="margin-left:auto">Decision points so far: ${S.pts}</span></div>
+  <h2 class="rtitle">${esc(q.title)}</h2>${ev}
+  <p class="scen">${esc(q.scenario)}</p>
+  <h3 class="prompt">${esc(q.prompt)}</h3>
+  <div class="opts" role="group" aria-label="Options">${q.options.map(o=>{const v=VERD[o.verdict]||VERD.okay;
+    return `<button class="opt ${locked&&o.id!==sel?'dim':''}" data-opt="${esc(o.id)}" aria-pressed="${o.id===sel}" ${locked?'disabled':''}><span class="lt">${esc(o.id)}</span><span>${esc(o.text)}${locked?`<span class="vt ${v.c}">${v.i} ${v.l} · ${num(o.points)} pts</span>`:''}</span></button>`}).join('')}</div>
+  ${locked?reveal(opt):`<div class="lockrow"><button class="btn pri" id="btnLock" ${sel?'':'disabled'}>Lock in decision</button><span class="hint">Keys A–${esc(q.options[q.options.length-1].id)} to choose, Enter to lock</span></div>`}`;
+  const st=$('#stage');if(locked){const r=$('#reveal');if(r){if(st.scrollHeight>st.clientHeight+4)st.scrollTo({top:r.getBoundingClientRect().top-st.getBoundingClientRect().top+st.scrollTop-120,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});else r.scrollIntoView({block:'start'})}}
+}
+function reveal(o){
+  const v=VERD[o.verdict]||VERD.okay,mx=Math.max(...S.cur.q.options.map(x=>num(x.points)));
+  const last=!o.next;
+  const imp=kpis().filter(k=>num(o.deltas?.[k.id])).map(k=>{const d=num(o.deltas[k.id]),a=S.vals[k.id],b=+(a-d).toFixed(3);
+    return `<div class="imp"><div class="il">${esc(k.label)}<span class="${better(k,d)?'good':'bad'}">${d>0?'▲':'▼'} ${esc(fmtD(k,d))}</span></div><div class="iv"><s>${esc(fmt(k,b))} →</s> ${esc(fmt(k,a))} ${meets(k,a)?'<span class="good" title="On target">✓</span>':''}</div></div>`}).join('');
+  return `<div class="reveal" id="reveal" style="border-color:var(--${v.c})"><div class="rv-top"><div><div class="small">You chose ${esc(o.id)}</div><div class="vbadge ${v.c}">${v.i} ${v.l}</div></div>
+  <div class="vpts"><b>+${num(o.points)}</b><span>of ${mx} possible</span></div></div>
+  <p class="rv-why">${esc(o.rationale)}</p><div class="impact">${imp||'<span class="small">No KPI moved.</span>'}</div>
+  <div class="rv-next"><button class="btn pri" id="btnNext">${last?'See final score →':'Continue to Round '+(S.hist.length+1)+' →'}</button></div></div>`;
+}
+function lock(){
+  const c=S.cur;if(!c.sel||c.locked)return;
+  const o=c.q.options.find(x=>x.id===c.sel),mx=Math.max(...c.q.options.map(x=>num(x.points)));
+  const before={...S.vals};apply(o.deltas);
+  kpis().forEach(k=>S.ser[k.id].push(S.vals[k.id]));
+  S.pts+=num(o.points);S.max+=mx;
+  S.hist.push({qid:c.id,title:c.q.title,week:c.q.week,choice:o.id,text:o.text,verdict:o.verdict,points:num(o.points),max:mx,before});
+  c.locked=true;renderRound();steps();
+}
+function next(){
+  const o=S.cur.q.options.find(x=>x.id===S.cur.sel);
+  if(o.next&&team.questions[o.next])goTo(o.next);else finish();
+}
+function grade(s){return s>=85?['Board-ready','good']:s>=70?['Series B credible','info']:s>=50?['Needs another quarter','warn']:['Back to the whiteboard','bad']}
+function finish(){
+  S.step='final';steps();
+  const K=kpis(),sc=pack.scoring||{},dw=sc.decisionWeight??70,kw=sc.kpiWeight??30;
+  const dec=S.max?S.pts/S.max*dw:0,cr=K.map(k=>credit(k,num(k.baseline),S.vals[k.id])),kp=cr.reduce((a,b)=>a+b,0)/K.length*kw;
+  const total=Math.round(dec+kp),[g,gc]=grade(total),hit=K.filter(k=>meets(k,S.vals[k.id])).length;
+  const lb=store.get('prodx-lb:'+pack.id)||{};const prev=lb[team.id];
+  lb[team.id]={name:team.name,score:total,dec:Math.round(dec),kpi:Math.round(kp),path:S.hist.map(h=>h.choice).join('→'),runs:(prev?.runs||0)+1,at:Date.now()};
+  store.set('prodx-lb:'+pack.id,lb);fillTeams();
+  const C=2*Math.PI*52;
+  $('#stage').innerHTML=`<div class="fin"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--red)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/></svg><div class="rc"><b id="scoreNum">0</b><span>out of 100</span></div></div>
+   <div><div class="small">${esc(team.name)} · final score</div><h2 class="grade ${gc}">${g}</h2>
+   <p style="margin:6px 0 0">${hit} of ${K.length} KPIs on target after ${S.hist.length} decisions. Path ${esc(S.hist.map(h=>h.choice).join(' → '))}.</p>
+   <div class="brk"><div><div class="bt">Decision quality<b>${Math.round(dec)} / ${dw}</b></div><div class="tr"><i style="width:0" data-w="${dec/dw*100}"></i></div></div>
+   <div><div class="bt">KPI outcomes vs targets<b>${Math.round(kp)} / ${kw}</b></div><div class="tr"><i style="width:0" data-w="${kp/kw*100}"></i></div></div></div></div></div>
+  <h3 class="h3s">The decision path</h3><div class="path">${S.hist.map((h,i)=>{const v=VERD[h.verdict]||VERD.okay;return `<div class="pr"><span class="pn">R${i+1}</span><div><div class="pq">${esc(h.week||'')} · ${esc(h.title)}</div><div class="pc">${esc(h.choice)}. ${esc(h.text)}</div></div><div class="pp">${h.points}/${h.max}<small class="${v.c}">${v.i} ${v.l}</small></div></div>`}).join('')}</div>
+  <h3 class="h3s">Where the KPIs landed</h3>${board()}
+  <table class="stack"><thead><tr><th>KPI</th><th class="num">Start</th><th class="num">Final</th><th class="num">Target</th><th>Result</th></tr></thead><tbody>
+  ${K.map(k=>{const f=S.vals[k.id],ok=meets(k,f);return `<tr><td>${esc(k.label)}</td><td class="num">${esc(fmt(k,num(k.baseline)))}</td><td class="num"><b>${esc(fmt(k,f))}</b></td><td class="num">${k.better==='down'?'≤':'≥'} ${esc(fmt(k,k.target))}</td><td class="${ok?'good':'bad'}">${ok?'✓ Hit':'✕ Missed'}</td></tr>`}).join('')}</tbody></table>
+  <div class="factions"><button class="btn pri" id="btnNextTeam">Next team →</button><button class="btn" id="btnReplay">Replay this team</button><button class="btn" id="btnBoard2">Leaderboard</button></div>`;
+  $('#stage').scrollTop=0;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    $('#arc').style.strokeDashoffset=C*(1-total/100);
+    document.querySelectorAll('.brk i').forEach(i=>i.style.width=i.dataset.w+'%');
+    const el=$('#scoreNum'),t0=performance.now(),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const tick=t=>{const p=rm?1:Math.min(1,(t-t0)/1300);el.textContent=Math.round(total*(1-(1-p)**3));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  }));
+}
+
+/* ---------- leaderboard ---------- */
+function renderBoard(){
+  const lb=store.get('prodx-lb:'+pack.id)||{},rows=Object.entries(lb).sort((a,b)=>b[1].score-a[1].score);
+  $('#lbList').innerHTML=rows.length?rows.map(([id,r],i)=>`<div class="lbr"><span class="rk">${i+1}</span><div class="nm">${esc(r.name)}<small>Decisions ${r.dec} · KPIs ${r.kpi} · path ${esc(r.path)}${r.runs>1?' · run '+r.runs:''}</small></div><span class="sc">${r.score}</span><div class="tr"><i style="width:${r.score}%"></i></div></div>`).join(''):'<p class="small">No scores yet. Finish a team\'s three rounds to rank them.</p>';
+  const b=$('#btnClear');b.textContent='Clear scores';b.dataset.arm='';
+}
+
+/* ---------- pack loading ---------- */
+function usePack(p,save){
+  pack=p;team=null;S=null;
+  if(save)store.set('prodx-pack',p);
+  $('#packName').textContent=(p.title||'Situational analysis round')+(p.event?' · '+p.event:'');
+  renderCase();fillTeams();empty();steps();$('#btnRestart').hidden=true;
+}
+function tryLoad(text){
+  let p;try{p=JSON.parse(text)}catch(e){return msg('err','That is not valid JSON: '+e.message)}
+  const e=validate(p);if(e.length)return msg('err','The pack has problems:<br>'+e.slice(0,8).map(esc).join('<br>'));
+  usePack(p,true);msg('ok','Loaded '+esc(p.title||'pack')+' with '+p.teams.length+' team'+(p.teams.length>1?'s':'')+'.');
+  setTimeout(()=>$('#dlgLoad').close(),900);
+}
+function msg(c,h){$('#loadMsg').innerHTML=`<div class="msg ${c}">${h}</div>`}
+
+/* ---------- view ---------- */
+function setView(v){view=v;store.set('prodx-view',v);$('#desk').className='desk v-'+v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v))}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-team]');if(!t)return;
+  if(t.dataset.view)return setView(t.dataset.view);
+  if(t.dataset.team)return pickTeam(t.dataset.team);
+  if(t.dataset.sec!=null){const s=document.getElementById('csec'+t.dataset.sec),b=$('#caseBody');if(b.scrollHeight>b.clientHeight+4)b.scrollTo({top:s.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-56,behavior:'smooth'});else s.scrollIntoView({behavior:'smooth'});return}
+  if(t.dataset.close!=null)return t.closest('dialog').close();
+  if(t.dataset.opt&&S&&!S.cur.locked){S.cur.sel=t.dataset.opt;renderRound();return}
+  switch(t.id){
+    case 'btnStart':return startRounds();
+    case 'btnLock':return lock();
+    case 'btnNext':return next();
+    case 'btnRestart':case 'btnReplay':return renderAnalysis();
+    case 'btnNextTeam':{const i=pack.teams.indexOf(team);return pickTeam(pack.teams[(i+1)%pack.teams.length].id)}
+    case 'btnLoad':$('#loadMsg').innerHTML='';return $('#dlgLoad').showModal();
+    case 'btnBoard':case 'btnBoard2':renderBoard();return $('#dlgBoard').showModal();
+    case 'btnPaste':return tryLoad($('#paste').value);
+    case 'btnSample':store.del('prodx-pack');usePack(SAMPLE,false);return msg('ok','Sample pack restored.');
+    case 'btnCopy':navigator.clipboard.writeText(JSON.stringify(pack,null,2)).then(()=>msg('ok','Pack JSON copied. Paste it into a .json file and edit.'),()=>{$('#paste').value=JSON.stringify(pack,null,2);msg('ok','Clipboard blocked here, so the JSON is in the box above. Select it all and copy.')});return;
+    case 'btnClear':if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to clear';return}store.del('prodx-lb:'+pack.id);fillTeams();renderBoard();if(!team)empty();return;
+    case 'btnTheme':return setTheme(document.documentElement.dataset.mode==='dark'?'light':'dark',true);
+    case 'btnFull':{const d=document;try{(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch?.(()=>{})}catch(x){}return}
+  }
+});
+$('#teamSel').addEventListener('change',e=>pickTeam(e.target.value));
+document.addEventListener('keydown',e=>{
+  if(!S||S.step!=='q'||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toUpperCase();
+  if(!S.cur.locked&&S.cur.q.options.some(o=>o.id===k)){S.cur.sel=k;renderRound();return}
+  if(e.key==='Enter'&&!e.target.closest('button')){if(!S.cur.locked)lock();else next()}
+});
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(tryLoad);e.target.value=''});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(tryLoad)});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');if(!t){tip.style.opacity=0;return}
+  tip.textContent=t.dataset.tip;tip.style.opacity=1;const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=(e.clientY+16)+'px'});
+
+/* ---------- theme ---------- */
+function setTheme(th,save){document.documentElement.dataset.mode=th;if(save)store.set('prodx-theme',th);const b=$('#btnTheme'),d=th==='dark';b.textContent=d?'☀ Light':'☾ Dark';b.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' theme')}
+/* ---------- boot ---------- */
+setTheme(store.get('prodx-theme')||document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+setView(view);
+const saved=store.get('prodx-pack');
+usePack(saved&&!validate(saved).length?saved:SAMPLE,false);
+}
+</script>
+</body>
+</html>

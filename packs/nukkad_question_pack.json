@@ -1,0 +1,296 @@
+{
+  "schema": "prodx-teardown/v1",
+  "id": "nukkad-round2",
+  "title": "Nukkad Technologies: Situational Analysis",
+  "event": "ProdX, IIM Raipur",
+  "scoring": { "decisionWeight": 70, "kpiWeight": 30 },
+
+  "case": {
+    "company": "Nukkad Technologies",
+    "title": "Orders are growing. Customers are not coming back.",
+    "subtitle": "Round 2 case file: Blueprint Brief. Quick commerce, consumer app. Fictional company; all figures illustrative.",
+    "question": "Why are customers not coming back, and what should the product team do first?",
+    "sections": [
+      {
+        "heading": "The case in 30 seconds",
+        "blocks": [
+          { "type": "p", "text": "Nukkad is growing, but fewer new users return, deliveries are slower and complaints are rising. The team has one quarter and limited engineers. Decide what the real problem is and what to build first." }
+        ]
+      },
+      {
+        "heading": "Company profile",
+        "blocks": [
+          { "type": "p", "text": "Nukkad Technologies Pvt. Ltd. is a Jaipur-headquartered quick-commerce app founded in 2021. It delivers groceries and daily essentials in about 30 minutes from 63 dark stores across 9 tier-2 and tier-3 cities. Its bet: smaller cities have fewer rivals, lower rents and loyal neighbourhood habits. The product and tech team has 3 PMs, 2 designers and 18 engineers." },
+          { "type": "stats", "items": [
+            { "label": "Monthly active users", "value": "14 lakh" },
+            { "label": "Orders per month", "value": "21 lakh" },
+            { "label": "Avg. order value", "value": "₹312" },
+            { "label": "Contribution per order", "value": "−₹11", "tone": "bad" },
+            { "label": "Cash on hand", "value": "₹118 cr" },
+            { "label": "Burn / runway", "value": "₹9 cr · ~13 mo" }
+          ]},
+          { "type": "callout", "title": "Board mandate (next four quarters)", "text": "Lift month-1 retention back to 50%, reach positive contribution per order, and arrive at the Series B (planned in about 9 months) with a growth story investors believe." }
+        ]
+      },
+      {
+        "heading": "How the product works today",
+        "blocks": [
+          { "type": "p", "text": "A user browses, builds a cart and sees a delivery promise (for example \"28 min\"). The nearest dark store picks the order, a rider delivers it, and support is available through in-app chat." },
+          { "type": "table", "headers": ["Product area", "Current state"], "rows": [
+            ["Delivery promise", "ETA at checkout comes from a fixed distance-based rule. It does not use live store load or rider availability."],
+            ["Out-of-stock items", "Dark store staff cancel or substitute items by hand. The user is told only after the order is packed."],
+            ["Support", "Chat only, first handled by a bot. Order-linked issues are logged as free-text tickets, with no refund automation."],
+            ["Nukkad Business (pilot)", "About 4,200 local shops and eateries order through the consumer app. No bulk cart, repeat-order list, invoicing or credit."]
+          ]},
+          { "type": "table", "title": "User segments (FY26)", "headers": ["Segment", "Order share", "AOV", "M1 retention", "What we know"], "rows": [
+            ["Households", "58%", "₹410", "47%", "Plan weekly top-ups. Most affected by late and partial deliveries."],
+            ["Students & young professionals", "31%", "₹210", "33%", "Small baskets, price-driven, switch apps easily."],
+            ["Local shops & eateries (pilot)", "11%", "₹1,150", "61%", "Highest value and retention, but served by a consumer workaround."]
+          ]},
+          { "type": "callout", "title": "Funnel", "text": "38% of installs place a first order. Only 44% of first-time buyers order again within 14 days." }
+        ]
+      },
+      {
+        "heading": "What the board is seeing",
+        "blocks": [
+          { "type": "table", "headers": ["Metric", "12 months ago", "Now"], "rows": [
+            ["Month-1 retention", "52%", "41%"],
+            ["Orders delivered within promised time", "84%", "71%"],
+            ["Order cancellations", "5.1%", "8.4%"],
+            ["Support tickets per 100 orders", "3.9", "6.8"],
+            ["Orders per monthly active user", "1.9", "1.5"],
+            ["App store rating", "4.1", "3.7"]
+          ]},
+          { "type": "quotes", "items": [
+            "The app says 25 minutes and then it takes 50. I stopped trusting it.",
+            "Half my order was missing and chat support took a day to reply.",
+            "I run a tea stall. I need 40 items a week, not 4 every day. Why can't I just reorder?",
+            "I only open Nukkad when there is a coupon. (student user)"
+          ]},
+          { "type": "callout", "title": "The roadmap problem", "text": "Last quarter the team shipped 11 features: new coupons, a wishlist, dark mode, a loyalty-points screen, referral tweaks and others. Only two moved a core metric. The backlog holds 60+ requests from sales, operations, the CEO and users. Nobody agrees on what to build next." }
+        ]
+      },
+      {
+        "heading": "Market and peer context",
+        "blocks": [
+          { "type": "table", "headers": ["Player", "Context to research"], "rows": [
+            ["Blinkit", "Part of Eternal (formerly Zomato). Dark-store network, assortment and ETA communication."],
+            ["Swiggy Instamart", "Part of Swiggy. Cross-sell with food delivery and smaller-city expansion."],
+            ["Zepto", "Independent, venture-funded. Unit economics, cities and how it handles stock-outs."],
+            ["BigBasket", "Part of Tata Digital. Slotted vs instant delivery, repeat-order behaviour."],
+            ["Neighbourhood kiranas", "Informal competitors with credit, relationships and a phone call. B2B ordering apps for kiranas."]
+          ]}
+        ]
+      },
+      {
+        "heading": "Deliverable",
+        "blocks": [
+          { "type": "list", "items": [
+            "Understanding: the business, its users and its constraints. State your assumptions.",
+            "Key insights: what the data and user signals tell you. Separate facts from interpretation.",
+            "Problem identification: the one problem worth solving first, why it beats the alternatives, how you'd know it's solved.",
+            "Proposed product approach: what to build or test first, for whom, sequence, the metric you'd watch, and the biggest risk."
+          ]},
+          { "type": "p", "text": "Four slides, 16:9. Judged on quality of analysis (30%), structured thinking (25%), proposed approach (25%) and product understanding (20%)." }
+        ]
+      },
+      {
+        "heading": "Glossary",
+        "blocks": [
+          { "type": "table", "headers": ["Term", "Meaning"], "rows": [
+            ["Dark store", "A small warehouse used only for fulfilling online orders."],
+            ["MAU", "Monthly active users: distinct users who open the app in a month."],
+            ["AOV", "Average order value."],
+            ["Month-1 retention", "Share of new users who order again in the month after their first order."],
+            ["Contribution per order", "Revenue minus direct costs (items, delivery, packing, payment fees, discounts)."],
+            ["Runway", "Months the company can operate on its cash at the current burn rate."]
+          ]}
+        ]
+      }
+    ]
+  },
+
+  "defaultKpis": [
+    { "id": "por", "label": "Perfect Order Rate", "short": "POR", "unit": "%", "decimals": 0, "baseline": 60, "target": 80, "better": "up" },
+    { "id": "ontime", "label": "On-time delivery", "short": "On-time", "unit": "%", "decimals": 0, "baseline": 71, "target": 85, "better": "up" },
+    { "id": "cancel", "label": "Cancellations", "short": "Cancels", "unit": "%", "decimals": 1, "baseline": 8.4, "target": 5.5, "better": "down" },
+    { "id": "tickets", "label": "Tickets per 100 orders", "short": "Tickets", "unit": "", "decimals": 1, "baseline": 6.8, "target": 4.5, "better": "down" },
+    { "id": "m1", "label": "M1 retention", "short": "M1 ret.", "unit": "%", "decimals": 0, "baseline": 41, "target": 45, "better": "up" },
+    { "id": "contrib", "label": "Contribution per order", "short": "Contrib.", "unit": "₹", "decimals": 0, "baseline": -11, "target": -5, "better": "up" },
+    { "id": "conv", "label": "Checkout conversion vs today", "short": "Checkout", "unit": "pts", "decimals": 1, "baseline": 0, "target": -3, "better": "up", "guardrail": true },
+    { "id": "buffer", "label": "Cash buffer after Series B", "short": "Buffer", "unit": "mo", "decimals": 1, "baseline": 4, "target": 4, "better": "up" }
+  ],
+
+  "teams": [
+    {
+      "id": "team-apex",
+      "name": "Team APEX",
+      "deck": "TeamAPEX_Round2.pdf",
+      "thesis": "Honest Promise: fix the broken delivery promise first. It moves retention and margin together.",
+      "northStar": "Perfect Order Rate (new households, first 3 orders)",
+      "analysis": {
+        "summary": "APEX reads Nukkad's decline as a supply-side reliability failure, not a feature gap. Users leave because the app promises a time and a basket it cannot see, then fails to recover when it breaks. Their plan freezes the backlog, puts all 18 engineers into three reliability builds over 13 weeks, and judges everything on one metric: Perfect Order Rate.",
+        "stats": [
+          { "label": "Buffer before Series B", "value": "~4 mo", "note": "13 mo runway vs raise in ~9" },
+          { "label": "Late orders a month", "value": "6.1 lakh", "note": "21 lakh × 29% late" },
+          { "label": "Orders per store per day", "value": "~1,111", "note": "vs <1,000 typical tier-2" },
+          { "label": "Perfect Order Rate today", "value": "~60%", "note": "team estimate", "tone": "bad" }
+        ],
+        "bets": [
+          { "title": "Live ETA Engine", "team": "Pod A · 6 engineers", "moves": "On-time 71% → 85%", "points": ["ETA from live store queue and rider availability, not distance", "Honest range (\"25–35 min\")", "Offer a slot when a store is saturated"] },
+          { "title": "Stock-Truth Cart", "team": "Pod B · 5 engineers", "moves": "Cancellations 8.4% → ≤5.5%", "points": ["Picker marks a stock-out in one tap; item hides in real time", "Per-item choice: substitute or refund", "User hears before packing, not after"] },
+          { "title": "One-Tap Fix", "team": "Pod C · 4 engineers", "moves": "Tickets 6.8 → ≤4.5 per 100", "points": ["Order-linked issue flow, no free text", "Instant wallet refund under a ₹100 cap", "Proactive \"we're late\" note with delay credit"] }
+        ],
+        "charts": [
+          { "type": "beforeAfter", "title": "All six board metrics got worse", "subtitle": "12 months ago vs now", "labels": ["12 mo ago", "Now"], "rows": [
+            { "label": "On-time delivery", "before": 84, "after": 71, "unit": "%", "better": "up" },
+            { "label": "Cancellations", "before": 5.1, "after": 8.4, "unit": "%", "better": "down" },
+            { "label": "Tickets / 100 orders", "before": 3.9, "after": 6.8, "unit": "", "better": "down" },
+            { "label": "M1 retention", "before": 52, "after": 41, "unit": "%", "better": "up" },
+            { "label": "Orders per MAU", "before": 1.9, "after": 1.5, "unit": "", "better": "up" },
+            { "label": "App rating", "before": 4.1, "after": 3.7, "unit": "", "better": "up" }
+          ]},
+          { "type": "funnel", "title": "The leak is after the first order", "subtitle": "Per 100 installs", "steps": [
+            { "label": "Install", "value": 100 },
+            { "label": "First order", "value": 38 },
+            { "label": "Reorder in 14 days", "value": 17 }
+          ], "note": "56% of first-time buyers don't come back within 14 days." },
+          { "type": "grouped", "title": "Households carry the business", "subtitle": "Share of orders vs estimated share of GMV", "unit": "%", "series": ["Share of orders", "Est. GMV share"], "rows": [
+            { "label": "Households", "values": [58, 55] },
+            { "label": "Students", "values": [31, 15] },
+            { "label": "Local shops", "values": [11, 30] }
+          ]},
+          { "type": "targets", "title": "What \"solved\" looks like", "subtitle": "Today, end-of-quarter target and 4-quarter board goal", "rows": [
+            { "label": "Perfect Order Rate", "today": 60, "target": 80, "goal": 88, "unit": "%", "better": "up" },
+            { "label": "On-time delivery", "today": 71, "target": 85, "goal": 90, "unit": "%", "better": "up" },
+            { "label": "Cancellations", "today": 8.4, "target": 5.5, "goal": 4, "unit": "%", "better": "down" },
+            { "label": "Tickets / 100", "today": 6.8, "target": 4.5, "goal": 3.5, "unit": "", "better": "down" },
+            { "label": "M1 retention", "today": 41, "target": 45, "goal": 50, "unit": "%", "better": "up" }
+          ]},
+          { "type": "waterfall", "title": "Path to positive contribution", "subtitle": "₹ per order, team estimate", "unit": "₹", "start": { "label": "Today", "value": -11 }, "steps": [
+            { "label": "Fewer refunds & re-picks", "delta": 4 },
+            { "label": "Coupons → delay credits", "delta": 5 },
+            { "label": "Bigger repeat baskets", "delta": 3 }
+          ], "end": { "label": "Q+2" } },
+          { "type": "allocation", "title": "18 engineers, three bets", "subtitle": "Pod split", "unit": " eng.", "items": [
+            { "label": "Live ETA", "value": 6 },
+            { "label": "Stock-Truth", "value": 5 },
+            { "label": "One-Tap Fix", "value": 4 },
+            { "label": "Platform", "value": 3 }
+          ]},
+          { "type": "timeline", "title": "13-week sequence: fastest wins first", "weeks": 13, "rows": [
+            { "label": "Event tracking & POR baseline", "start": 1, "end": 2 },
+            { "label": "One-Tap Fix: build → all cities", "start": 2, "end": 6 },
+            { "label": "Stock-Truth Cart: build → pilot", "start": 3, "end": 8 },
+            { "label": "Live ETA: build → A/B pilot", "start": 4, "end": 10 },
+            { "label": "Roll out to 9 cities + tune", "start": 11, "end": 13 }
+          ], "gates": [
+            { "week": 6, "label": "Gate 1: refund abuse <1%" },
+            { "week": 10, "label": "Gate 2: POR +8 pts, checkout drop ≤3 pts" }
+          ]}
+        ],
+        "notDoing": ["More student coupons", "Full Nukkad Business build", "New nice-to-have features", "New dark stores"],
+        "strengths": [
+          "One problem, one north star. Perfect Order Rate ties on-time, complete and no-ticket into a single number the board can track.",
+          "Sharp facts-vs-interpretation split, with the stock-out maths shown (1 − 0.98¹⁵ ≈ 26% chance of a gap).",
+          "Names the biggest risk (honest ETAs cutting conversion) and sets a ≤3 pt guardrail with gates at weeks 6 and 10."
+        ],
+        "probes": [
+          "Live ETA ships last but carries the biggest metric jump (71% → 85%). Is that reachable in a 3-week rollout?",
+          "Shops show 61% retention and ~30% of GMV, yet Business is parked. Is that leaving the easiest retention win on the table?",
+          "The +₹12 contribution bridge rests on team assumptions. Which piece breaks first if refunds get abused?"
+        ]
+      },
+      "start": "q1",
+      "questions": {
+        "q1": {
+          "round": 1,
+          "week": "Week 8",
+          "title": "The honest ETA scares buyers",
+          "scenario": "Live ETA is in A/B in Jaipur. In test stores, on-time delivery has jumped from 71% to 82%. But during the 6–9 pm peak the engine now shows ranges like \"35–50 min\", and checkout conversion is down 4.5 points, past your 3-point guardrail. Sales wants it rolled back before the festive weekend.",
+          "prompt": "What do you do with Live ETA?",
+          "options": [
+            { "id": "A", "text": "Roll it back. Restore the distance rule and move Pod A onto Stock-Truth Cart.", "points": 5, "verdict": "poor",
+              "rationale": "You protect conversion this week but undo the core of your own thesis. The promise goes back to being blind, late orders return, and the retention case for the Series B loses its main engine.",
+              "deltas": { "por": 2, "ontime": 1, "cancel": -0.6, "tickets": -0.4, "m1": 0, "contrib": 1, "conv": 0 }, "next": "q2b" },
+            { "id": "B", "text": "Hold the rollout. At peak, switch saturated stores to slots (\"by 7:30 pm\") with a ₹15 late credit, narrow the range width, and re-test for two weeks.", "points": 30, "verdict": "strong",
+              "rationale": "This is the mitigation the deck itself promised: ranges and slots instead of broken promises, with the guardrail respected. Conversion recovers most of the drop while on-time gains hold. Reliability and trust grow together.",
+              "deltas": { "por": 9, "ontime": 11, "cancel": -0.4, "tickets": -0.6, "m1": 2, "contrib": 2, "conv": -2 }, "next": "q2a" },
+            { "id": "C", "text": "Override the guardrail and scale Live ETA to all 9 cities now. On-time is the north star.", "points": 15, "verdict": "risky",
+              "rationale": "On-time climbs further, but you broke the guardrail you set for the board. Lost checkouts cancel out part of the retention gain, and the team learns that guardrails are negotiable.",
+              "deltas": { "por": 10, "ontime": 13, "cancel": 0, "tickets": -0.3, "m1": 1, "contrib": 1, "conv": -5, "buffer": -0.5 }, "next": "q2a" },
+            { "id": "D", "text": "Keep the engine but show only the lower end of the range (\"35 min\") to protect conversion.", "points": 0, "verdict": "poor",
+              "rationale": "This rebuilds the exact broken promise the deck diagnosed, now with live data behind it. Conversion holds briefly, but late-vs-promised gets worse and tickets rise.",
+              "deltas": { "por": -2, "ontime": -3, "tickets": 0.8, "m1": -2, "contrib": -1, "conv": 1 }, "next": "q2b" }
+          ]
+        },
+        "q2a": {
+          "round": 2,
+          "week": "Week 10",
+          "title": "Refunds are being gamed",
+          "event": { "headline": "Stock-Truth Cart pilot goes live: cancellations fall in pilot stores.", "deltas": { "cancel": -2, "por": 3 } },
+          "scenario": "One-Tap Fix is live in all cities and ticket volume is falling fast. But refund abuse has hit 1.6% of orders, above your 1% Gate 1 threshold. It is concentrated in a small set of student accounts claiming \"missing item\" on almost every order. Refund ₹ per order is eating into contribution.",
+          "prompt": "How do you handle instant refunds?",
+          "options": [
+            { "id": "A", "text": "Switch off instant refunds. Send every claim back to manual review.", "points": 5, "verdict": "poor",
+              "rationale": "Abuse stops, but so does the recovery loop that keeps new households. Tickets bounce back and the 'chat took a day' problem returns.",
+              "deltas": { "tickets": 1.2, "por": -2, "m1": -2, "contrib": 1.5 }, "next": "q3" },
+            { "id": "B", "text": "Risk-tier it. Auto-approve for new households in their first 3 orders; require photo proof for repeat claimers; cut the cap to ₹60 for low-trust accounts.", "points": 35, "verdict": "strong",
+              "rationale": "Protects the segment where retention is decided while closing the hole. Abuse drops under 1%, Gate 1 passes, and refund cost per order falls.",
+              "deltas": { "tickets": -1.5, "por": 4, "m1": 2, "contrib": 2 }, "next": "q3" },
+            { "id": "C", "text": "Accept it as the price of trust. Treat abuse as acquisition cost and keep scaling.", "points": 12, "verdict": "risky",
+              "rationale": "Users love it, and so do abusers. Ticket and retention gains are real, but contribution moves the wrong way and the board sees a failed gate.",
+              "deltas": { "tickets": -1.8, "por": 4, "m1": 2, "contrib": -3, "buffer": -0.5 }, "next": "q3" },
+            { "id": "D", "text": "Lower the instant-refund cap to ₹30 for everyone.", "points": 20, "verdict": "okay",
+              "rationale": "A blunt fix that works on cost. Honest households with a bigger missing item now hit friction, so part of the recovery value is lost.",
+              "deltas": { "tickets": -0.6, "por": 2, "m1": 0.5, "contrib": 1 }, "next": "q3" }
+          ]
+        },
+        "q2b": {
+          "round": 2,
+          "week": "Week 10",
+          "title": "Gate 2 is missed",
+          "event": { "headline": "Stock-Truth Cart pilot goes live: cancellations fall in pilot stores.", "deltas": { "cancel": -2, "por": 3 } },
+          "scenario": "Without a live promise, on-time delivery is stuck near 72% and Perfect Order Rate is up only a few points, short of the +8 needed at Gate 2. The CEO proposes a retention blitz: free delivery plus a ₹75 coupon on every household's first 3 orders.",
+          "prompt": "What is your next move?",
+          "options": [
+            { "id": "A", "text": "Run the coupon blitz for households.", "points": 0, "verdict": "poor",
+              "rationale": "This is the demand lever on a supply problem that the deck warned against. Retention rents a bump, contribution falls further and the buffer shrinks.",
+              "deltas": { "m1": 3, "contrib": -6, "buffer": -1 }, "next": "q3" },
+            { "id": "B", "text": "Bring back Live ETA in peak-hour mode only, with slots for saturated stores, under the 3-point guardrail.", "points": 30, "verdict": "strong",
+              "rationale": "A late but correct recovery. You lose weeks, yet the promise becomes honest where it breaks most, and on-time moves.",
+              "deltas": { "ontime": 9, "por": 7, "m1": 2, "conv": -1.5, "contrib": 1 }, "next": "q3" },
+            { "id": "C", "text": "Pivot Pod A to a Nukkad Business bulk cart for the 4,200 shops.", "points": 10, "verdict": "risky",
+              "rationale": "Shops retain well, but this abandons the diagnosed problem midway. Households, 55% of GMV, keep getting late orders.",
+              "deltas": { "m1": 1, "contrib": 1, "buffer": -0.3 }, "next": "q3" },
+            { "id": "D", "text": "Stay the course: finish Stock-Truth and One-Tap Fix, revisit ETA next quarter.", "points": 12, "verdict": "okay",
+              "rationale": "Safe and focused, but on-time, the biggest contributor to imperfect orders, stays broken through the Series B window.",
+              "deltas": { "por": 2, "tickets": -0.5 }, "next": "q3" }
+          ]
+        },
+        "q3": {
+          "round": 3,
+          "week": "Week 12",
+          "title": "Blinkit lands in Jaipur",
+          "event": { "headline": "Blinkit announces 20 dark stores in Jaipur next quarter.", "deltas": { "m1": -1 } },
+          "scenario": "Series B conversations start in six weeks. Investors ask how Nukkad holds tier-2 against a giant entering its home city. At the same time, 300 shops on the pilot ask for bulk ordering and credit.",
+          "prompt": "What becomes the Series B story?",
+          "options": [
+            { "id": "A", "text": "Launch full Nukkad Business with in-house credit and GST invoicing this quarter.", "points": 8, "verdict": "risky",
+              "rationale": "Shops are valuable, but in-house credit puts balance-sheet risk on a 13-month runway. The deck itself said to test demand first.",
+              "deltas": { "contrib": 1, "m1": 1, "buffer": -2 }, "next": null },
+            { "id": "B", "text": "Match Blinkit: a 10-minute promise and 8 new dark stores in Jaipur.", "points": 0, "verdict": "poor",
+              "rationale": "Speed you cannot keep, funded by capex you cannot afford. The honest promise gets broken again and the buffer collapses.",
+              "deltas": { "ontime": -4, "por": -3, "contrib": -2, "buffer": -2.5 }, "next": null },
+            { "id": "C", "text": "Scale the reliability stack to all 9 cities. Run an ops-only WhatsApp reorder pilot for 50 shops with a partner NBFC. Pitch recovered cohorts.", "points": 35, "verdict": "strong",
+              "rationale": "Local trust is the moat a giant cannot copy quickly. Reliability compounds across cities, B2B demand is tested at zero code, and credit risk stays off the balance sheet.",
+              "deltas": { "por": 5, "ontime": 3, "cancel": -0.8, "tickets": -0.6, "m1": 2, "contrib": 3, "buffer": 0.5 }, "next": null },
+            { "id": "D", "text": "Launch \"Nukkad Pass\": ₹99 a month for free delivery to lock households in.", "points": 15, "verdict": "okay",
+              "rationale": "Subscriptions lift frequency, but free delivery deepens the per-order loss before contribution is positive. Investors will ask what the pass is masking.",
+              "deltas": { "m1": 2, "contrib": -2, "buffer": -0.3 }, "next": null }
+          ]
+        }
+      }
+    }
+  ]
+}
