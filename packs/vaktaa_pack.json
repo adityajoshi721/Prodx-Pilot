@@ -1,0 +1,2136 @@
+{
+ "schema": "prodx-teardown/v2",
+ "id": "vaktaa-odyssey",
+ "title": "Product Odyssey: Vaktaa",
+ "event": "ProdX, IIM Raipur",
+ "scoring": {
+  "decisionWeight": 70,
+  "healthWeight": 30,
+  "healthAtBaseline": 40,
+  "rounds": 5
+ },
+ "grades": [
+  {
+   "min": 85,
+   "label": "Series A ready",
+   "tone": "good"
+  },
+  {
+   "min": 70,
+   "label": "Investors are listening",
+   "tone": "info"
+  },
+  {
+   "min": 50,
+   "label": "Needs another quarter",
+   "tone": "warn"
+  },
+  {
+   "min": 0,
+   "label": "Back to the whiteboard",
+   "tone": "bad"
+  }
+ ],
+ "kpis": [
+  {
+   "id": "speakers",
+   "label": "Weekly users who speak",
+   "short": "Speakers",
+   "category": "Growth",
+   "unit": "%",
+   "decimals": 1,
+   "baseline": 19,
+   "target": 27,
+   "weight": 18,
+   "basis": "Assumed: wins back half of what was lost in 6 months (35% to 19%)."
+  },
+  {
+   "id": "revenue",
+   "label": "Monthly revenue",
+   "short": "Revenue",
+   "category": "Growth",
+   "unit": "₹ cr",
+   "decimals": 2,
+   "baseline": 1.37,
+   "target": 1.8,
+   "weight": 14,
+   "basis": "Assumed: equal growth each quarter to reach the board's ₹4 crore in four quarters (about 31% a quarter)."
+  },
+  {
+   "id": "renewal",
+   "label": "Second-month renewal",
+   "short": "Renewal",
+   "category": "Retention",
+   "unit": "%",
+   "decimals": 1,
+   "baseline": 44,
+   "target": 52,
+   "weight": 20,
+   "basis": "Assumed: halfway to the board's 60%, in one quarter."
+  },
+  {
+   "id": "d30",
+   "label": "Day-30 retention",
+   "short": "Day-30",
+   "category": "Retention",
+   "unit": "%",
+   "decimals": 1,
+   "baseline": 12,
+   "target": 15,
+   "weight": 12,
+   "basis": "Assumed: wins back half of what was lost in 6 months (18% to 12%)."
+  },
+  {
+   "id": "aicost",
+   "label": "AI cost per speaking minute",
+   "short": "AI cost/min",
+   "category": "Unit economics",
+   "unit": "₹",
+   "decimals": 2,
+   "baseline": 1.2,
+   "target": 0.9,
+   "weight": 12,
+   "basis": "Assumed: a 25% cut, so more speaking does not wipe out the ₹299 price."
+  },
+  {
+   "id": "hitrate",
+   "label": "Shipped work that moves a core metric",
+   "short": "Ship hit rate",
+   "category": "Operations",
+   "unit": "%",
+   "decimals": 0,
+   "baseline": 17,
+   "target": 50,
+   "weight": 6,
+   "basis": "Baseline is 2 of 12 features. Target assumed: one in two."
+  },
+  {
+   "id": "minutes",
+   "label": "Speaking minutes per speaker per week",
+   "short": "Minutes",
+   "category": "Customer experience",
+   "unit": "min",
+   "decimals": 1,
+   "baseline": 6,
+   "target": 10,
+   "weight": 10,
+   "basis": "Assumed: wins back half of what was lost in 6 months (14 to 6)."
+  },
+  {
+   "id": "rating",
+   "label": "App store rating",
+   "short": "App rating",
+   "category": "Customer experience",
+   "unit": "",
+   "decimals": 2,
+   "baseline": 4.0,
+   "target": 4.3,
+   "weight": 8,
+   "basis": "Assumed: just over half of what was lost in 6 months (4.5 to 4.0)."
+  }
+ ],
+ "case": {
+  "company": "Vaktaa",
+  "title": "Learners keep their streaks. They still cannot hold a conversation.",
+  "subtitle": "Spoken English app. Vaktaa is a fictional company and all its figures are illustrative.",
+  "question": "Why are learners not learning to speak, and what should the product team do first?",
+  "sections": [
+   {
+    "heading": "The case in 30 seconds",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Vaktaa is growing and more learners keep a daily streak. But they speak less, and fewer paying users renew. You have one quarter and 14 engineers. Decide what the real problem is and what to build first."
+     }
+    ]
+   },
+   {
+    "heading": "Company profile",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Vaktaa is a Hindi-first app that teaches spoken English to learners in tier-2 and tier-3 cities. It launched two years ago. Lessons are free, and a ₹299 monthly plan unlocks AI conversation practice. The team is 2 PMs, 2 designers, 14 engineers and 4 content creators."
+     },
+     {
+      "type": "stats",
+      "items": [
+       {
+        "label": "Monthly active users",
+        "value": "9 lakh"
+       },
+       {
+        "label": "Daily active users",
+        "value": "2.7 lakh"
+       },
+       {
+        "label": "Paying subscribers",
+        "value": "46,000"
+       },
+       {
+        "label": "Monthly revenue",
+        "value": "₹1.37 cr"
+       },
+       {
+        "label": "AI conversation cost",
+        "value": "₹1.20 / min"
+       },
+       {
+        "label": "Cash on hand",
+        "value": "₹36 cr"
+       },
+       {
+        "label": "Net burn a month",
+        "value": "₹3 cr",
+        "tone": "bad"
+       },
+       {
+        "label": "Runway",
+        "value": "~12 months"
+       }
+      ]
+     },
+     {
+      "type": "callout",
+      "title": "Board mandate for the next four quarters",
+      "text": "Raise second-month renewal to 60%, reach ₹4 crore monthly revenue and show that learners speak better. The Series A raise is planned in about 8 months."
+     }
+    ]
+   },
+   {
+    "heading": "How the product works",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "A learner takes a short test, starts a lesson path and is reminded to protect the daily streak."
+     },
+     {
+      "type": "table",
+      "headers": [
+       "Product area",
+       "Current state"
+      ],
+      "rows": [
+       [
+        "Placement test",
+        "Multiple-choice grammar and vocabulary. No speaking"
+       ],
+       [
+        "Lessons",
+        "2-minute tap, match and fill-in exercises"
+       ],
+       [
+        "Streak",
+        "Any one lesson keeps it alive"
+       ],
+       [
+        "Speaking practice",
+        "Optional AI conversation. Paid users get up to 10 minutes a day"
+       ],
+       [
+        "Feedback",
+        "A pronunciation score after each sentence, with red marks for errors"
+       ],
+       [
+        "Reminders",
+        "3 notifications a day"
+       ],
+       [
+        "Progress",
+        "Points, leagues and badges. No measure of speaking ability"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Learner segments",
+    "blocks": [
+     {
+      "type": "table",
+      "headers": [
+       "Segment",
+       "Share of users",
+       "Share of paying users",
+       "Renewal in month 2",
+       "What we know"
+      ],
+      "rows": [
+       [
+        "College students",
+        "38%",
+        "30%",
+        "38%",
+        "Play for streaks and leagues"
+       ],
+       [
+        "Job seekers",
+        "27%",
+        "34%",
+        "41%",
+        "Have an interview date. Want results fast"
+       ],
+       [
+        "Working professionals",
+        "20%",
+        "27%",
+        "57%",
+        "Sales and service staff who speak to customers"
+       ],
+       [
+        "Homemakers",
+        "15%",
+        "9%",
+        "46%",
+        "Practise at home, shy about speaking aloud"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Learner funnel",
+    "blocks": [
+     {
+      "type": "table",
+      "headers": [
+       "Step",
+       "Per 100 installs"
+      ],
+      "rows": [
+       [
+        "Install the app",
+        "100"
+       ],
+       [
+        "Finish the placement test",
+        "70"
+       ],
+       [
+        "Finish a first lesson",
+        "55"
+       ],
+       [
+        "Reach a 7-day streak",
+        "18"
+       ],
+       [
+        "Try speaking practice",
+        "9"
+       ],
+       [
+        "Pay for a first month",
+        "4"
+       ],
+       [
+        "Renew for a second month",
+        "about 2"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "What the board is seeing",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Engagement numbers look better, while the signs of learning and paying again look worse."
+     },
+     {
+      "type": "table",
+      "headers": [
+       "Metric",
+       "6 months ago",
+       "Now"
+      ],
+      "rows": [
+       [
+        "Monthly active users",
+        "6 lakh",
+        "9 lakh"
+       ],
+       [
+        "Users on a 7-day streak or longer",
+        "22%",
+        "31%"
+       ],
+       [
+        "Weekly users who speak at all",
+        "35%",
+        "19%"
+       ],
+       [
+        "Speaking minutes per speaker per week",
+        "14",
+        "6"
+       ],
+       [
+        "Day-30 retention",
+        "18%",
+        "12%"
+       ],
+       [
+        "Second-month renewal",
+        "62%",
+        "44%"
+       ],
+       [
+        "Monthly revenue",
+        "₹1.1 crore",
+        "₹1.37 crore"
+       ],
+       [
+        "App store rating",
+        "4.5",
+        "4.0"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "What users are saying",
+    "blocks": [
+     {
+      "type": "quotes",
+      "items": [
+       "I have a 90-day streak. My manager asked one question in English and I froze. (sales executive)",
+       "Too many red marks. I feel stupid, so I just do the tap lessons. (homemaker)",
+       "My interview is next week. Why am I matching pictures of fruit? (job seeker)",
+       "I do one lesson at 11:58 to save my streak. (college student)",
+       "The AI talks too fast and does not wait while I think. (job seeker)"
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "The roadmap problem",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Last quarter the team shipped 12 features, including streak freeze, new leagues, avatars and grammar packs. Only two moved a core metric. The backlog has 50+ requests:"
+     },
+     {
+      "type": "list",
+      "items": [
+       "Sales wants live human tutors as a premium plan.",
+       "The CEO wants an exam preparation pack before the raise.",
+       "Marketing wants to launch in Tamil and Telugu.",
+       "Users want unlimited AI conversation minutes."
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Market and peers",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Research these yourself before relying on any of them."
+     },
+     {
+      "type": "table",
+      "headers": [
+       "Player",
+       "What to study"
+      ],
+      "rows": [
+       [
+        "SpeakX",
+        "AI speaking practice for Indian learners"
+       ],
+       [
+        "Supernova AI",
+        "Spoken English taught with mother-tongue support"
+       ],
+       [
+        "Stimuler",
+        "Voice conversations with detailed feedback"
+       ],
+       [
+        "ELSA Speak",
+        "Pronunciation coaching"
+       ],
+       [
+        "Duolingo",
+        "Streaks, leagues and habit design"
+       ],
+       [
+        "Coaching centres and YouTube",
+        "Why people still learn offline or for free"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Deliverable and judging",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Submit four slides in 16:9 format. Your plan must account for the cost of AI conversation minutes."
+     },
+     {
+      "type": "list",
+      "items": [
+       "Understanding: the business, its users and its constraints. State your assumptions.",
+       "Key insights: what the data and user signals tell you. Separate facts from interpretation.",
+       "Problem identification: the one problem to solve first, why it beats the alternatives and how you would know it is solved.",
+       "Product approach: what to build or test first, for whom, in what order, the metric to watch and the biggest risk."
+      ]
+     },
+     {
+      "type": "table",
+      "headers": [
+       "Judging criterion",
+       "Weight"
+      ],
+      "rows": [
+       [
+        "Quality of analysis",
+        "30%"
+       ],
+       [
+        "Structured thinking",
+        "25%"
+       ],
+       [
+        "Proposed approach",
+        "25%"
+       ],
+       [
+        "Product understanding",
+        "20%"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "heading": "Glossary",
+    "blocks": [
+     {
+      "type": "table",
+      "headers": [
+       "Term",
+       "Meaning"
+      ],
+      "rows": [
+       [
+        "Streak",
+        "Number of days in a row with at least one lesson"
+       ],
+       [
+        "Speaker",
+        "A user who uses speaking practice at least once that week"
+       ],
+       [
+        "Day-30 retention",
+        "Share of new users active 30 days after install"
+       ],
+       [
+        "Second-month renewal",
+        "Share of first-time subscribers who pay again"
+       ],
+       [
+        "Net burn",
+        "Cash spent each month minus cash earned"
+       ],
+       [
+        "Runway",
+        "Months the company can operate on its cash at the current burn"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "teams": [
+  {
+   "id": "practice",
+   "name": "Practice team",
+   "deck": "Sample proposal written by ProdX, not a real submission",
+   "thesis": "Make the streak count only when the learner speaks.",
+   "northStar": "Weekly users who speak",
+   "analysis": {
+    "summary": "This is a sample, so teams can try the controls before the event. Its idea: Vaktaa rewards tapping, so learners tap. A streak that needs 60 seconds of speaking would change the habit, starting with the learners who pay.",
+    "stats": [
+     {
+      "value": "61%",
+      "label": "of paying users are job seekers or working professionals",
+      "note": "34% + 27%, from the case"
+     },
+     {
+      "value": "₹36",
+      "label": "AI cost per learner a month",
+      "note": "60 seconds a day × 30 days × ₹1.20"
+     },
+     {
+      "value": "8.3 min",
+      "label": "a day is where ₹299 stops covering AI cost",
+      "note": "299 ÷ (30 × 1.20)",
+      "tone": "bad"
+     },
+     {
+      "value": "4 months",
+      "label": "of cash left after the planned raise",
+      "note": "12 months of runway, raise in 8"
+     }
+    ],
+    "bets": [
+     {
+      "title": "Speaking streak",
+      "team": "7 engineers (assumed)",
+      "points": [
+       "The streak counts only after 60 seconds of speaking",
+       "Starts with job seekers and working professionals"
+      ],
+      "moves": "Moves: weekly users who speak"
+     },
+     {
+      "title": "Kinder feedback",
+      "team": "4 engineers (assumed)",
+      "points": [
+       "The AI waits while the learner thinks",
+       "One correction at a time, no red marks"
+      ],
+      "moves": "Moves: speaking minutes, rating"
+     },
+     {
+      "title": "Interview Mode",
+      "team": "3 engineers (assumed)",
+      "points": [
+       "Practice built around the interview date",
+       "Replaces picture matching for job seekers"
+      ],
+      "moves": "Moves: second-month renewal"
+     }
+    ],
+    "notDoing": [
+     "Live human tutors",
+     "Exam preparation pack",
+     "Tamil and Telugu launch",
+     "Unlimited AI minutes"
+    ],
+    "charts": [
+     {
+      "type": "beforeAfter",
+      "title": "Streaks rose while speaking, retention and renewal fell",
+      "subtitle": "6 months ago and now, from the case",
+      "labels": [
+       "6 months ago",
+       "Now"
+      ],
+      "rows": [
+       {
+        "label": "7-day streak or longer",
+        "before": 22,
+        "after": 31,
+        "unit": "%",
+        "better": "up"
+       },
+       {
+        "label": "Weekly users who speak",
+        "before": 35,
+        "after": 19,
+        "unit": "%",
+        "better": "up"
+       },
+       {
+        "label": "Day-30 retention",
+        "before": 18,
+        "after": 12,
+        "unit": "%",
+        "better": "up"
+       },
+       {
+        "label": "Second-month renewal",
+        "before": 62,
+        "after": 44,
+        "unit": "%",
+        "better": "up"
+       }
+      ]
+     },
+     {
+      "type": "funnel",
+      "title": "Only half of streak keepers ever try speaking",
+      "subtitle": "Per 100 installs, from the case",
+      "steps": [
+       {
+        "label": "Install",
+        "value": 100
+       },
+       {
+        "label": "Placement test",
+        "value": 70
+       },
+       {
+        "label": "First lesson",
+        "value": 55
+       },
+       {
+        "label": "7-day streak",
+        "value": 18
+       },
+       {
+        "label": "Try speaking",
+        "value": 9
+       },
+       {
+        "label": "Pay",
+        "value": 4
+       },
+       {
+        "label": "Renew",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "type": "grouped",
+      "title": "Two segments pay more than their share",
+      "subtitle": "Share of users and of paying users, from the case",
+      "unit": "%",
+      "series": [
+       "Share of paying users",
+       "Share of users"
+      ],
+      "rows": [
+       {
+        "label": "College students",
+        "values": [
+         30,
+         38
+        ]
+       },
+       {
+        "label": "Job seekers",
+        "values": [
+         34,
+         27
+        ]
+       },
+       {
+        "label": "Working professionals",
+        "values": [
+         27,
+         20
+        ]
+       },
+       {
+        "label": "Homemakers",
+        "values": [
+         9,
+         15
+        ]
+       }
+      ]
+     },
+     {
+      "type": "waterfall",
+      "title": "A learner who uses all 10 daily minutes loses Vaktaa money",
+      "subtitle": "₹ per subscriber a month, worked out from the case",
+      "unit": "₹",
+      "start": {
+       "label": "Plan price",
+       "value": 299
+      },
+      "steps": [
+       {
+        "label": "AI cost, 300 min × ₹1.20",
+        "delta": -360
+       }
+      ],
+      "end": {
+       "label": "Left over"
+      }
+     },
+     {
+      "type": "allocation",
+      "title": "Half the team goes on the speaking streak",
+      "subtitle": "14 engineers, split assumed for this sample",
+      "unit": " engineers",
+      "items": [
+       {
+        "label": "Speaking streak",
+        "value": 7
+       },
+       {
+        "label": "Kinder feedback",
+        "value": 4
+       },
+       {
+        "label": "Interview Mode",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "type": "timeline",
+      "title": "The speaking streak ships first",
+      "weeks": 13,
+      "rows": [
+       {
+        "label": "Speaking streak: build and pilot",
+        "start": 1,
+        "end": 7
+       },
+       {
+        "label": "Kinder feedback",
+        "start": 4,
+        "end": 9
+       },
+       {
+        "label": "Interview Mode",
+        "start": 7,
+        "end": 12
+       }
+      ],
+      "gates": [
+       {
+        "week": 7,
+        "label": "More learners speak each week"
+       },
+       {
+        "week": 13,
+        "label": "Renewal beats the comparison group"
+       }
+      ],
+      "note": "Dates are assumed for this sample."
+     }
+    ],
+    "strengths": [
+     "One clear problem: the streak rewards tapping, not speaking.",
+     "It works out the AI cost before promising more minutes.",
+     "It starts with the learners who already pay."
+    ],
+    "probes": [
+     "What happens to college students who play only for the streak?",
+     "Who pays when free learners start speaking too?",
+     "How will the team prove the new streak caused the change?"
+    ]
+   },
+   "start": "r1",
+   "rounds": [
+    {
+     "id": "r1",
+     "week": "Week 1",
+     "title": "What launches first?",
+     "scenario": "Your proposal has three builds: a speaking streak that counts only after 60 seconds of speaking, kinder AI feedback, and an Interview Mode. All 14 engineers are free today, but only one build can lead the quarter.",
+     "data": [
+      {
+       "label": "Job seekers, share of paying users",
+       "value": "34%",
+       "source": "case"
+      },
+      {
+       "label": "Working professionals, share of paying users",
+       "value": "27%",
+       "source": "case"
+      },
+      {
+       "label": "AI conversation cost",
+       "value": "₹1.20 a minute",
+       "source": "case"
+      },
+      {
+       "label": "Speaking goal",
+       "value": "60 seconds a day",
+       "source": "proposal"
+      },
+      {
+       "label": "Days in a month",
+       "value": "30",
+       "source": "assumed"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "Which build leads the quarter, and for whom?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Interview Mode for job seekers who have a date booked",
+         "points": 4,
+         "kpi": {
+          "renewal": 0.8,
+          "revenue": 0.03,
+          "speakers": 0.8,
+          "hitrate": 3
+         },
+         "why": "Strong demand and a clear deadline. But it serves 34% of paying users, and many leave once the interview is over."
+        },
+        {
+         "id": "B",
+         "text": "Kinder AI feedback for everyone who already speaks",
+         "points": 2,
+         "kpi": {
+          "rating": 0.05,
+          "minutes": 0.5,
+          "hitrate": 1
+         },
+         "why": "It fixes a real complaint. But only 19% of weekly users speak at all, so most learners never see it."
+        },
+        {
+         "id": "C",
+         "text": "The speaking streak, for job seekers and working professionals",
+         "points": 6,
+         "kpi": {
+          "speakers": 2,
+          "minutes": 1,
+          "renewal": 1,
+          "d30": 0.5,
+          "rating": 0.05,
+          "hitrate": 5
+         },
+         "why": "It changes the habit that rewards tapping, and starts with the two segments that make up 61% of paying users."
+        },
+        {
+         "id": "D",
+         "text": "All three builds in parallel, for every segment",
+         "points": 0,
+         "kpi": {
+          "hitrate": -5,
+          "rating": -0.05,
+          "revenue": -0.02
+         },
+         "why": "This repeats last quarter: many launches, little movement. With 14 engineers, nothing gets finished well."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "How many of the 14 engineers go on the lead build?",
+       "min": 0,
+       "max": 14,
+       "step": 1,
+       "unit": "engineers",
+       "bands": [
+        {
+         "upTo": 4,
+         "points": 1,
+         "kpi": {
+          "hitrate": -2
+         },
+         "why": "Too thin. The lead build becomes a side project."
+        },
+        {
+         "upTo": 7,
+         "points": 3,
+         "kpi": {
+          "speakers": 0.5,
+          "hitrate": 2
+         },
+         "why": "Workable, but the launch slips and learning comes late."
+        },
+        {
+         "upTo": 10,
+         "points": 5,
+         "kpi": {
+          "speakers": 1,
+          "hitrate": 6
+         },
+         "why": "Enough to ship fast, with 4 to 6 people left for app stability and AI cost work."
+        },
+        {
+         "upTo": 14,
+         "points": 2,
+         "kpi": {
+          "speakers": 0.8,
+          "hitrate": 2,
+          "rating": -0.05,
+          "aicost": 0.02
+         },
+         "why": "Fast, but nobody is left to fix crashes or control the AI bill."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "What does the AI cost for one learner who speaks 60 seconds a day for 30 days?",
+       "answer": 36,
+       "tolerance": 0.5,
+       "unit": "₹",
+       "points": 3,
+       "working": "60 seconds is 1 minute. 1 minute × 30 days × ₹1.20 = ₹36.",
+       "calc": "1*30*1.2"
+      }
+     ],
+     "next": {
+      "passMark": 8,
+      "strong": "r2_strong",
+      "recovery": "r2_recovery"
+     }
+    },
+    {
+     "id": "r2_strong",
+     "week": "Week 4",
+     "title": "The pilot has a fixed AI budget",
+     "scenario": "The speaking streak is ready to pilot. Finance has approved ₹12 lakh of AI spend for the first 30 days and will not add more. You need a result the board will trust.",
+     "data": [
+      {
+       "label": "Paying subscribers",
+       "value": "46,000",
+       "source": "case"
+      },
+      {
+       "label": "Job seekers + working professionals",
+       "value": "34% + 27% of paying users",
+       "source": "case"
+      },
+      {
+       "label": "AI cost at 60 seconds a day, before any savings",
+       "value": "₹36 per learner a month",
+       "source": "worked out"
+      },
+      {
+       "label": "AI budget for the pilot",
+       "value": "₹12 lakh",
+       "source": "assumed"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "Who gets the pilot?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Paying job seekers and working professionals, with some kept on the old streak to compare",
+         "points": 6,
+         "kpi": {
+          "speakers": 1,
+          "renewal": 1.5,
+          "revenue": 0.05,
+          "hitrate": 8,
+          "aicost": -0.02
+         },
+         "why": "It costs about ₹10 lakh, so it fits the budget. The comparison group shows whether the new streak caused the change."
+        },
+        {
+         "id": "B",
+         "text": "Every free and paid learner in the two segments",
+         "points": 0,
+         "kpi": {
+          "speakers": 1.5,
+          "aicost": 0.04,
+          "revenue": -0.05,
+          "rating": -0.03
+         },
+         "why": "If 47% of 2.7 lakh daily users join, the bill is about ₹46 lakh, almost four times the budget. The pilot stops midway."
+        },
+        {
+         "id": "C",
+         "text": "All 46,000 paying learners, with no comparison group",
+         "points": 2,
+         "kpi": {
+          "speakers": 1.2,
+          "renewal": 0.5,
+          "hitrate": 1
+         },
+         "why": "It costs about ₹17 lakh, which is over budget. Without a comparison group, you cannot prove what caused any change."
+        },
+        {
+         "id": "D",
+         "text": "Paying job seekers only, with some kept on the old streak to compare",
+         "points": 4,
+         "kpi": {
+          "speakers": 0.6,
+          "renewal": 0.6,
+          "revenue": 0.02,
+          "hitrate": 4
+         },
+         "why": "Affordable and easy to read. But it leaves out working professionals, who renew best at 57%."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "What share of pilot learners stays on the old streak for comparison?",
+       "min": 0,
+       "max": 50,
+       "step": 5,
+       "unit": "%",
+       "bands": [
+        {
+         "upTo": 5,
+         "points": 1,
+         "kpi": {
+          "hitrate": -1
+         },
+         "why": "The comparison group is too small to trust."
+        },
+        {
+         "upTo": 20,
+         "points": 5,
+         "kpi": {
+          "hitrate": 6,
+          "renewal": 0.5
+         },
+         "why": "Large enough to read, and most learners still get the better product."
+        },
+        {
+         "upTo": 35,
+         "points": 3,
+         "kpi": {
+          "hitrate": 4
+         },
+         "why": "Clear reading, but you hold the benefit back from more learners than needed."
+        },
+        {
+         "upTo": 50,
+         "points": 1,
+         "kpi": {
+          "hitrate": 2,
+          "speakers": -0.3
+         },
+         "why": "Half the pilot stays on a streak you already believe is broken."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "Before setting any learners aside, what is the 30-day AI cost for all paying job seekers and working professionals at 60 seconds a day?",
+       "answer": 10.1,
+       "tolerance": 0.15,
+       "unit": "₹ lakh",
+       "points": 3,
+       "working": "34% + 27% = 61%. 61% of 46,000 = 28,060 learners. 28,060 × ₹36 = ₹10,10,160, or about ₹10.1 lakh.",
+       "calc": "(0.34+0.27)*46000*36/100000"
+      }
+     ],
+     "next": {
+      "passMark": 8,
+      "strong": "r3_strong",
+      "recovery": "r3_recovery"
+     }
+    },
+    {
+     "id": "r2_recovery",
+     "week": "Week 4",
+     "title": "The first build is late",
+     "scenario": "The lead build is two weeks behind. Tap lessons still keep streaks alive, and the backlog keeps growing. The board wants one real result by week 7.",
+     "data": [
+      {
+       "label": "Features shipped last quarter",
+       "value": "12",
+       "source": "case"
+      },
+      {
+       "label": "Features that moved a core metric",
+       "value": "2",
+       "source": "case"
+      },
+      {
+       "label": "Requests in the backlog",
+       "value": "50",
+       "source": "case"
+      },
+      {
+       "label": "Contractor cost",
+       "value": "₹15 lakh",
+       "source": "assumed"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "How do you get back on track?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Bring in contractors for ₹15 lakh and keep the full scope",
+         "points": 2,
+         "kpi": {
+          "hitrate": 1,
+          "revenue": -0.02,
+          "speakers": 0.3
+         },
+         "why": "New people need weeks to learn the code, so the date still slips and cash is gone."
+        },
+        {
+         "id": "B",
+         "text": "Refresh streak freezes and badges to show quick activity",
+         "points": 0,
+         "kpi": {
+          "speakers": -0.5,
+          "hitrate": -4,
+          "d30": 0.2
+         },
+         "why": "More streaks without speaking is the problem you were asked to solve."
+        },
+        {
+         "id": "C",
+         "text": "Keep the full scope and move the launch by three weeks",
+         "points": 4,
+         "kpi": {
+          "speakers": 0.6,
+          "renewal": 0.4,
+          "hitrate": 3
+         },
+         "why": "Quality is protected. But only about three weeks remain to learn from it before the next board check."
+        },
+        {
+         "id": "D",
+         "text": "Cut to one thing: a 60-second speaking step inside today's lesson, for paying job seekers and professionals",
+         "points": 6,
+         "kpi": {
+          "speakers": 1.2,
+          "minutes": 0.5,
+          "renewal": 1,
+          "hitrate": 7
+         },
+         "why": "The smallest build that tests the real question. It reaches the learners who pay and can ship by week 7."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "What share of the backlog do you freeze until the quarter ends?",
+       "min": 0,
+       "max": 100,
+       "step": 10,
+       "unit": "%",
+       "bands": [
+        {
+         "upTo": 40,
+         "points": 1,
+         "kpi": {
+          "hitrate": -2
+         },
+         "why": "The team stays split across too many requests."
+        },
+        {
+         "upTo": 70,
+         "points": 3,
+         "kpi": {
+          "hitrate": 3
+         },
+         "why": "Better focus, but side work still takes a third of the backlog's time."
+        },
+        {
+         "upTo": 90,
+         "points": 5,
+         "kpi": {
+          "hitrate": 6,
+          "speakers": 0.4
+         },
+         "why": "Nearly everything waits, with room for crashes and urgent fixes."
+        },
+        {
+         "upTo": 100,
+         "points": 2,
+         "kpi": {
+          "hitrate": 3,
+          "rating": -0.05
+         },
+         "why": "No room even for crashes and payment bugs, so ratings suffer."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "At last quarter's success rate, how many of the 50 backlog requests would move a core metric?",
+       "answer": 8.3,
+       "tolerance": 0.4,
+       "unit": "requests",
+       "points": 3,
+       "working": "2 of 12 features worked. 50 × 2 ÷ 12 = 8.3, so about 8 requests.",
+       "calc": "50*2/12"
+      }
+     ],
+     "next": {
+      "passMark": 8,
+      "strong": "r3_strong",
+      "recovery": "r3_recovery"
+     }
+    },
+    {
+     "id": "r3_strong",
+     "week": "Week 7",
+     "title": "A rival gives AI practice away",
+     "scenario": "A well-funded rival (invented for this simulation) offers free unlimited AI conversation for 90 days. Your pilot learners are speaking more, but some ask why they should keep paying ₹299.",
+     "data": [
+      {
+       "label": "Vaktaa plan price",
+       "value": "₹299 a month",
+       "source": "case"
+      },
+      {
+       "label": "Price-cut idea from Sales",
+       "value": "₹199 a month",
+       "source": "assumed"
+      },
+      {
+       "label": "AI conversation cost, before any savings",
+       "value": "₹1.20 a minute",
+       "source": "case"
+      },
+      {
+       "label": "Practice by a keen learner",
+       "value": "6 minutes a day, 30 days",
+       "source": "assumed"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "How do you respond?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Cut the plan to ₹199 for three months",
+         "points": 2,
+         "kpi": {
+          "revenue": -0.08,
+          "renewal": 0.6
+         },
+         "why": "Some learners stay, but you lose a third of the price from everyone and still cost more than free."
+        },
+        {
+         "id": "B",
+         "text": "Hold ₹299 and show each learner a week-1 and week-4 recording of their own speaking",
+         "points": 6,
+         "kpi": {
+          "renewal": 2,
+          "revenue": 0.1,
+          "rating": 0.1,
+          "d30": 0.5
+         },
+         "why": "Free minutes are easy to copy. Proof that you speak better is not, and the board asked for exactly that."
+        },
+        {
+         "id": "C",
+         "text": "Hold ₹299 and give extra minutes to learners with an interview or client call within 14 days",
+         "points": 4,
+         "kpi": {
+          "renewal": 1,
+          "minutes": 0.6,
+          "revenue": 0.04,
+          "aicost": 0.01
+         },
+         "why": "Helps the learners who need it most, at a controlled cost. It still competes on minutes, where the rival is stronger."
+        },
+        {
+         "id": "D",
+         "text": "Match the rival with free unlimited minutes for 90 days",
+         "points": 0,
+         "kpi": {
+          "minutes": 1.5,
+          "revenue": -0.15,
+          "aicost": 0.05
+         },
+         "why": "With 12 months of runway and a cost on every minute, you cannot win a giveaway against deeper pockets."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "What share of AI conversation turns should use cheaper scripted replies?",
+       "min": 0,
+       "max": 100,
+       "step": 5,
+       "unit": "%",
+       "bands": [
+        {
+         "upTo": 20,
+         "points": 1,
+         "kpi": {
+          "aicost": -0.03
+         },
+         "why": "The AI bill barely moves."
+        },
+        {
+         "upTo": 45,
+         "points": 3,
+         "kpi": {
+          "aicost": -0.1,
+          "minutes": 0.2
+         },
+         "why": "A useful saving, but routine turns such as greetings still use the costly model."
+        },
+        {
+         "upTo": 70,
+         "points": 5,
+         "kpi": {
+          "aicost": -0.2,
+          "minutes": 0.5
+         },
+         "why": "Scripts handle routine turns. Live AI is kept for the moments when a learner has to think."
+        },
+        {
+         "upTo": 100,
+         "points": 1,
+         "kpi": {
+          "aicost": -0.25,
+          "minutes": -1,
+          "rating": -0.1
+         },
+         "why": "Cheapest, but it feels like a recording. Learners stop talking to it."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "If you cut the price to ₹199, what is left each month after AI cost for a keen learner who speaks 6 minutes a day for 30 days? Use a minus sign for a loss.",
+       "answer": -17,
+       "tolerance": 1,
+       "unit": "₹",
+       "points": 3,
+       "working": "AI cost = 6 × 30 × ₹1.20 = ₹216. ₹199 − ₹216 = −₹17, a loss on your best learners.",
+       "calc": "199-6*30*1.2"
+      }
+     ],
+     "next": {
+      "passMark": 8,
+      "strong": "r4_strong",
+      "recovery": "r4_recovery"
+     }
+    },
+    {
+     "id": "r3_recovery",
+     "week": "Week 7",
+     "title": "A rival gives AI practice away",
+     "scenario": "A well-funded rival (invented for this simulation) offers free unlimited AI conversation for 90 days. Your new speaking step has reached only a few learners, and a large group is about to decide on a second month.",
+     "data": [
+      {
+       "label": "First-time subscribers due to renew",
+       "value": "10,000",
+       "source": "assumed"
+      },
+      {
+       "label": "Second-month renewal now",
+       "value": "44%",
+       "source": "case"
+      },
+      {
+       "label": "Second-month renewal 6 months ago",
+       "value": "62%",
+       "source": "case"
+      },
+      {
+       "label": "Plan price",
+       "value": "₹299 a month",
+       "source": "case"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "What do you protect first?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Learners due to renew: a short speaking plan built around their interview or customer calls",
+         "points": 6,
+         "kpi": {
+          "renewal": 2,
+          "revenue": 0.08,
+          "speakers": 1,
+          "d30": 0.4
+         },
+         "why": "Renewal is where the money leaks, and a plan tied to a real date gives a reason to stay."
+        },
+        {
+         "id": "B",
+         "text": "New learners: launch in Tamil and Telugu now",
+         "points": 0,
+         "kpi": {
+          "revenue": -0.04,
+          "hitrate": -4,
+          "d30": -0.3
+         },
+         "why": "It adds learners to a product that does not yet teach speaking, and uses the engineers you need."
+        },
+        {
+         "id": "C",
+         "text": "The AI itself: make it wait longer and drop the red marks",
+         "points": 4,
+         "kpi": {
+          "rating": 0.12,
+          "minutes": 0.8,
+          "renewal": 0.6
+         },
+         "why": "Fixes two real complaints cheaply. But it will not reach most learners before they decide to renew."
+        },
+        {
+         "id": "D",
+         "text": "Paying learners: copy the offer with unlimited minutes for 30 days",
+         "points": 2,
+         "kpi": {
+          "minutes": 1,
+          "aicost": 0.04,
+          "renewal": 0.5
+         },
+         "why": "Learners like it, but heavy users cost more than they pay, and the offer ends in a month."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "What discount do you offer first-time subscribers who are about to leave?",
+       "min": 0,
+       "max": 50,
+       "step": 5,
+       "unit": "%",
+       "bands": [
+        {
+         "upTo": 5,
+         "points": 3,
+         "kpi": {
+          "renewal": 0.2
+         },
+         "why": "Protects the price, but gives unsure learners little reason to stay."
+        },
+        {
+         "upTo": 20,
+         "points": 5,
+         "kpi": {
+          "renewal": 1,
+          "revenue": 0.04
+         },
+         "why": "Enough to earn a second month without teaching learners to wait for offers."
+        },
+        {
+         "upTo": 35,
+         "points": 2,
+         "kpi": {
+          "renewal": 1,
+          "revenue": -0.03
+         },
+         "why": "It keeps some learners, but gives away most of what they bring in."
+        },
+        {
+         "upTo": 50,
+         "points": 0,
+         "kpi": {
+          "renewal": 1,
+          "revenue": -0.08,
+          "rating": -0.02
+         },
+         "why": "Half price tells everyone that ₹299 was never fair."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "If renewal returned from 44% to 62%, how much more monthly revenue would these 10,000 learners bring?",
+       "answer": 5.38,
+       "tolerance": 0.1,
+       "unit": "₹ lakh",
+       "points": 3,
+       "working": "62% − 44% = 18%. 18% of 10,000 = 1,800 learners. 1,800 × ₹299 = ₹5,38,200, or about ₹5.4 lakh.",
+       "calc": "(0.62-0.44)*10000*299/100000"
+      }
+     ],
+     "next": {
+      "passMark": 8,
+      "strong": "r4_strong",
+      "recovery": "r4_recovery"
+     }
+    },
+    {
+     "id": "r4_strong",
+     "week": "Week 10",
+     "title": "Speaking is up. Streaks are down.",
+     "scenario": "Learners on the speaking streak talk more and renew more. But college students, who play for streaks and leagues, are losing theirs and leaving bad reviews. You cannot protect every number.",
+     "data": [
+      {
+       "label": "College students, share of users",
+       "value": "38%",
+       "source": "case"
+      },
+      {
+       "label": "College students, share of paying users",
+       "value": "30%",
+       "source": "case"
+      },
+      {
+       "label": "Plan price",
+       "value": "₹299 a month",
+       "source": "case"
+      },
+      {
+       "label": "AI conversation cost, before any savings",
+       "value": "₹1.20 a minute",
+       "source": "case"
+      },
+      {
+       "label": "Days in a month",
+       "value": "30",
+       "source": "assumed"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "What do you do about the streak?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Bring back the old streak for college students",
+         "points": 2,
+         "kpi": {
+          "d30": 0.8,
+          "rating": 0.05,
+          "speakers": -1.5,
+          "renewal": -0.3
+         },
+         "why": "Complaints stop, but 38% of users go back to tapping."
+        },
+        {
+         "id": "B",
+         "text": "Send 6 reminders a day instead of 3 to save streaks",
+         "points": 0,
+         "kpi": {
+          "d30": 0.2,
+          "rating": -0.15,
+          "speakers": 0.2
+         },
+         "why": "More pressure for the same product. Learners switch off notifications or leave."
+        },
+        {
+         "id": "C",
+         "text": "Keep the speaking streak for everyone and accept the losses",
+         "points": 4,
+         "kpi": {
+          "speakers": 2,
+          "minutes": 0.5,
+          "d30": -0.5,
+          "rating": -0.05
+         },
+         "why": "Clear and honest, and speaking keeps growing. But you lose students who could have been moved over step by step."
+        },
+        {
+         "id": "D",
+         "text": "Run two streaks: a light one for lessons, and a speaking one that alone unlocks leagues and rewards",
+         "points": 6,
+         "kpi": {
+          "speakers": 2,
+          "d30": 1.5,
+          "rating": 0.15,
+          "minutes": 0.5,
+          "revenue": -0.03,
+          "hitrate": -3
+         },
+         "why": "Habit and learning both survive. The cost is real: engineers leave paywall work, so revenue and delivery dip this month."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "How many AI minutes a day should the ₹299 plan allow? Today it is 10.",
+       "min": 1,
+       "max": 15,
+       "step": 1,
+       "unit": "minutes",
+       "bands": [
+        {
+         "upTo": 3,
+         "points": 1,
+         "kpi": {
+          "minutes": -0.8,
+          "renewal": -0.5
+         },
+         "why": "Too short for a real conversation, so the plan stops being worth buying."
+        },
+        {
+         "upTo": 7,
+         "points": 5,
+         "kpi": {
+          "minutes": 1,
+          "renewal": 1,
+          "revenue": 0.05
+         },
+         "why": "Far more than most learners use, and even the heaviest user stays profitable."
+        },
+        {
+         "upTo": 10,
+         "points": 3,
+         "kpi": {
+          "minutes": 1,
+          "renewal": 0.6
+         },
+         "why": "Generous, but from 9 minutes a day the heaviest users cost more than they pay."
+        },
+        {
+         "upTo": 15,
+         "points": 0,
+         "kpi": {
+          "minutes": 1.2,
+          "revenue": -0.08
+         },
+         "why": "A daily user at 15 minutes costs ₹540 a month against a ₹299 price."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "At how many minutes a day does a subscriber's AI cost equal the ₹299 price, over 30 days?",
+       "answer": 8.3,
+       "tolerance": 0.1,
+       "unit": "minutes",
+       "points": 3,
+       "working": "₹299 ÷ (₹1.20 × 30 days) = 299 ÷ 36 = 8.3 minutes a day.",
+       "calc": "299/(1.2*30)"
+      }
+     ],
+     "next": {
+      "passMark": 8,
+      "strong": "r5_strong",
+      "recovery": "r5_recovery"
+     }
+    },
+    {
+     "id": "r4_recovery",
+     "week": "Week 10",
+     "title": "Sales wants tutors now",
+     "scenario": "Speaking numbers have barely moved. Sales says a ₹999 plan with live human tutors would lift revenue this month. Taking engineers for it would slow the speaking work.",
+     "data": [
+      {
+       "label": "Tutor plan price",
+       "value": "₹999 a month",
+       "source": "assumed"
+      },
+      {
+       "label": "Tutor pay",
+       "value": "₹150 a session",
+       "source": "assumed"
+      },
+      {
+       "label": "Sessions in the plan",
+       "value": "4 a month",
+       "source": "assumed"
+      },
+      {
+       "label": "Payment fees and support",
+       "value": "₹120 a month",
+       "source": "assumed"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "What do you do with the tutor plan?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Say no and keep everyone on the speaking work",
+         "points": 4,
+         "kpi": {
+          "speakers": 1.2,
+          "renewal": 0.5,
+          "hitrate": 3,
+          "revenue": -0.02
+         },
+         "why": "Good focus. But you pass up a cheap way to learn what learners will pay for."
+        },
+        {
+         "id": "B",
+         "text": "Sell a small number of seats by hand, with no new code",
+         "points": 6,
+         "kpi": {
+          "speakers": 1.5,
+          "revenue": 0.08,
+          "renewal": 0.8,
+          "hitrate": 4,
+          "rating": -0.03
+         },
+         "why": "You test demand with real payments while engineers stay on speaking. Service will be uneven, so ratings slip a little."
+        },
+        {
+         "id": "C",
+         "text": "Build the full tutor plan with 8 engineers",
+         "points": 0,
+         "kpi": {
+          "revenue": 0.06,
+          "speakers": -1,
+          "hitrate": -5,
+          "minutes": -0.4
+         },
+         "why": "Revenue may rise, but the speaking work stops for the rest of the quarter."
+        },
+        {
+         "id": "D",
+         "text": "Drop it and build the CEO's exam pack for the raise",
+         "points": 2,
+         "kpi": {
+          "revenue": 0.03,
+          "d30": 0.2,
+          "speakers": -0.5
+         },
+         "why": "A new thing to sell, but exam practice is more tapping. Learners still freeze when asked to speak."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "What share of engineering time stays on the speaking work this month?",
+       "min": 0,
+       "max": 100,
+       "step": 10,
+       "unit": "%",
+       "bands": [
+        {
+         "upTo": 40,
+         "points": 0,
+         "kpi": {
+          "speakers": -0.8,
+          "hitrate": -3
+         },
+         "why": "The main problem becomes a side task."
+        },
+        {
+         "upTo": 60,
+         "points": 2,
+         "kpi": {
+          "speakers": 0.3
+         },
+         "why": "Split attention. Neither piece of work finishes on time."
+        },
+        {
+         "upTo": 80,
+         "points": 3,
+         "kpi": {
+          "speakers": 0.8,
+          "hitrate": 2
+         },
+         "why": "Good focus, but a fifth or more of the time still leaks to other requests."
+        },
+        {
+         "upTo": 100,
+         "points": 5,
+         "kpi": {
+          "speakers": 1.5,
+          "minutes": 0.8,
+          "hitrate": 4
+         },
+         "why": "With little time left in the quarter, focus is what moves the number."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "What does Vaktaa keep from one tutor plan each month, after tutor pay, fees and support?",
+       "answer": 279,
+       "tolerance": 1,
+       "unit": "₹",
+       "points": 3,
+       "working": "Tutor pay = 4 × ₹150 = ₹600. ₹999 − ₹600 − ₹120 = ₹279.",
+       "calc": "999-4*150-120"
+      }
+     ],
+     "next": {
+      "passMark": 8,
+      "strong": "r5_strong",
+      "recovery": "r5_recovery"
+     }
+    },
+    {
+     "id": "r5_strong",
+     "week": "Week 13",
+     "title": "Scale, pivot or stop?",
+     "scenario": "The quarter is over. Learners on the speaking streak renewed at 56%, against 46% in the comparison group. The Series A raise is about five months away, and the board wants a decision today.",
+     "data": [
+      {
+       "label": "Renewal, speaking streak vs old streak",
+       "value": "56% vs 46%",
+       "source": "assumed"
+      },
+      {
+       "label": "Daily active users",
+       "value": "2.7 lakh",
+       "source": "case"
+      },
+      {
+       "label": "AI cost at 60 seconds a day, before any savings",
+       "value": "₹36 per learner a month",
+       "source": "worked out"
+      },
+      {
+       "label": "Monthly revenue at the start",
+       "value": "₹1.37 crore",
+       "source": "case"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "What is your final call?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Pivot: become an interview practice app for job seekers",
+         "points": 4,
+         "kpi": {
+          "renewal": 0.8,
+          "revenue": 0.06,
+          "speakers": 0.5,
+          "d30": -0.3
+         },
+         "why": "A focused story with real demand. But it drops working professionals, who renew best, just as the wider plan is working."
+        },
+        {
+         "id": "B",
+         "text": "Scale in steps: paying learners first, then free job seekers once the AI cost falls",
+         "points": 6,
+         "kpi": {
+          "speakers": 2,
+          "revenue": 0.23,
+          "renewal": 1.5,
+          "minutes": 1,
+          "hitrate": 12,
+          "d30": 0.5,
+          "aicost": -0.1
+         },
+         "why": "The evidence is good, and paying learners cover their own AI cost. Free learners join when the numbers allow it."
+        },
+        {
+         "id": "C",
+         "text": "Stop: go back to leagues and streaks, which grow users faster",
+         "points": 0,
+         "kpi": {
+          "speakers": -2,
+          "renewal": -1.5,
+          "hitrate": -6,
+          "rating": -0.05
+         },
+         "why": "It walks away from a 10-point renewal gain to chase the number that misled the team."
+        },
+        {
+         "id": "D",
+         "text": "Scale at once: open it to every free and paid learner",
+         "points": 2,
+         "kpi": {
+          "speakers": 3,
+          "minutes": 0.5,
+          "revenue": -0.05,
+          "aicost": 0.05
+         },
+         "why": "The idea is right but the bill is not. Speaking practice for every daily learner would cost close to ₹1 crore a month."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "What share of paying learners moves to the speaking streak in the first month?",
+       "min": 0,
+       "max": 100,
+       "step": 5,
+       "unit": "%",
+       "bands": [
+        {
+         "upTo": 30,
+         "points": 1,
+         "kpi": {
+          "speakers": 0.2
+         },
+         "why": "Too careful. The result is already clear, and the raise is close."
+        },
+        {
+         "upTo": 60,
+         "points": 3,
+         "kpi": {
+          "speakers": 0.5,
+          "renewal": 0.5,
+          "revenue": 0.04
+         },
+         "why": "Safe, but many paying learners reach their renewal date on the old streak."
+        },
+        {
+         "upTo": 80,
+         "points": 4,
+         "kpi": {
+          "speakers": 0.8,
+          "renewal": 0.8,
+          "revenue": 0.07,
+          "minutes": 0.3
+         },
+         "why": "Strong pace, with a little value left on the table."
+        },
+        {
+         "upTo": 100,
+         "points": 5,
+         "kpi": {
+          "speakers": 1,
+          "renewal": 1,
+          "revenue": 0.1,
+          "minutes": 0.5,
+          "rating": 0.05
+         },
+         "why": "Each learner costs about ₹36 against a ₹299 price, and the test is won. Move nearly everyone."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "What would the AI cost each month if all daily active users spoke for 60 seconds a day?",
+       "answer": 97.2,
+       "tolerance": 1,
+       "unit": "₹ lakh",
+       "points": 3,
+       "working": "2.7 lakh users × ₹36 = ₹97.2 lakh a month, about 71% of the starting monthly revenue.",
+       "calc": "2.7*36"
+      }
+     ],
+     "next": null
+    },
+    {
+     "id": "r5_recovery",
+     "week": "Week 13",
+     "title": "Scale, pivot or stop?",
+     "scenario": "The quarter is over and the result is mixed. Renewal among working professionals rose from 57% to 63%. The other three segments did not change. The Series A raise is planned for month 8, and it is now the end of month 3.",
+     "data": [
+      {
+       "label": "Cash at the start",
+       "value": "₹36 crore",
+       "source": "case"
+      },
+      {
+       "label": "Net burn, months 1 to 3",
+       "value": "₹3 crore a month",
+       "source": "case"
+      },
+      {
+       "label": "Net burn from month 4",
+       "value": "₹3.5 crore a month",
+       "source": "assumed"
+      },
+      {
+       "label": "Planned raise",
+       "value": "End of month 8",
+       "source": "case"
+      },
+      {
+       "label": "Renewal, working professionals",
+       "value": "57% to 63%",
+       "source": "assumed"
+      }
+     ],
+     "timeLimitSec": 180,
+     "inputs": [
+      {
+       "type": "mcq",
+       "prompt": "What is your final call?",
+       "options": [
+        {
+         "id": "A",
+         "text": "Scale: launch to everyone, because the raise needs a growth story",
+         "points": 0,
+         "kpi": {
+          "speakers": 0.8,
+          "revenue": -0.08,
+          "aicost": 0.05,
+          "rating": -0.05
+         },
+         "why": "Investors will see that three of four segments show no gain, and you will be paying for it."
+        },
+        {
+         "id": "B",
+         "text": "Extend: run the same test on everyone for another quarter",
+         "points": 2,
+         "kpi": {
+          "speakers": 0.3,
+          "revenue": -0.03
+         },
+         "why": "It costs about ₹10.5 crore and three months to ask the same question again."
+        },
+        {
+         "id": "C",
+         "text": "Pivot: focus on working professionals, with a set date to stop if it does not hold",
+         "points": 6,
+         "kpi": {
+          "renewal": 2,
+          "revenue": 0.12,
+          "speakers": 1.5,
+          "hitrate": 8,
+          "d30": 0.5
+         },
+         "why": "It follows the evidence, picks the segment that renews best, and limits the loss if the gain fades."
+        },
+        {
+         "id": "D",
+         "text": "Stop the streak change and put the team on a slower, kinder AI",
+         "points": 4,
+         "kpi": {
+          "rating": 0.12,
+          "minutes": 0.8,
+          "renewal": 0.4
+         },
+         "why": "A fair call that answers real complaints. But it gives up on the one segment where the streak worked."
+        }
+       ]
+      },
+      {
+       "type": "slider",
+       "prompt": "How many weeks do you give the next test before the final decision?",
+       "min": 1,
+       "max": 16,
+       "step": 1,
+       "unit": "weeks",
+       "bands": [
+        {
+         "upTo": 3,
+         "points": 1,
+         "kpi": {
+          "hitrate": -1
+         },
+         "why": "Shorter than one monthly renewal cycle, so you cannot see the result."
+        },
+        {
+         "upTo": 8,
+         "points": 5,
+         "kpi": {
+          "renewal": 0.8,
+          "hitrate": 5,
+          "revenue": 0.05
+         },
+         "why": "Covers a full renewal cycle and leaves months to prepare for the raise."
+        },
+        {
+         "upTo": 12,
+         "points": 3,
+         "kpi": {
+          "renewal": 0.5,
+          "hitrate": 2
+         },
+         "why": "A clearer reading, but it leaves little time before the raise."
+        },
+        {
+         "upTo": 16,
+         "points": 0,
+         "kpi": {
+          "revenue": -0.05
+         },
+         "why": "The answer arrives as the raise begins, too late to use."
+        }
+       ]
+      },
+      {
+       "type": "blank",
+       "prompt": "At the new burn, how many months of cash are left after the planned raise date?",
+       "answer": 2.7,
+       "tolerance": 0.1,
+       "unit": "months",
+       "points": 3,
+       "working": "Cash at the end of month 3 = 36 − 3 × 3 = ₹27 crore. 27 ÷ 3.5 = 7.7 months, so cash lasts to month 10.7. 10.7 − 8 = 2.7 months.",
+       "calc": "3+(36-9)/3.5-8"
+      }
+     ],
+     "next": null
+    }
+   ]
+  }
+ ]
+}
