@@ -1,23 +1,33 @@
-/* Product Odyssey website. All case, KPI and team content comes from the JSON pack. */
-(async () => {
+/* Product Odyssey website. It shows what the game server sends; scoring and timing happen on the server. */
+(() => {
 'use strict';
-const O = window.Odyssey;
-const DEFAULT_PACK = 'packs/vaktaa_pack.json';
-const $ = s => document.querySelector(s);
+const O = window.Odyssey, API = window.ODYSSEY_API;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const num = v => Number(v) || 0;
-const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-const store = {
-  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
-};
-const PACK_KEY = 'odyssey-pack', runsKey = () => 'odyssey-runs:' + pack.id, atKey = () => 'odyssey-at:' + pack.id;
-let pack = null, team = null, runs = {}, view = store.get('prodx-view') || 'split', revealed = false;
-const run = () => (team ? runs[team.id] : null);
-const live = () => { const r = run(); return !!r && r.step === 'round'; };
-const roundById = id => team.rounds.find(r => r.id === id);
-const save = () => { if (!store.set(runsKey(), runs)) toast('This browser is not saving progress. Do not refresh during the event.'); };
+const keep = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+let token = keep.get('odyssey-token'), offset = 0;
+let me = null;          // case, KPIs and plan: sent once after sign in
+let st = null;          // the part that changes
+let ans = null, edited = 0, dirty = false, saving = false, saveT = 0, saveState = '';
+let tab = 'briefing', as = keep.get('odyssey-as'), busy = false, pollT = 0, armed = null, once = null, packErr = null, fresh = false;
+
+/* ---------- server ---------- */
+class ApiError extends Error {}
+async function api(action, body = {}) {
+  let r, j; const sent = Date.now();
+  try {
+    r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ action, token, as, ...body }), cache: 'no-store' });
+    j = await r.json();
+  } catch (e) { throw Object.assign(new ApiError('No connection to the server. Check your internet.'), { code: 'offline' }); }
+  if (!r.ok) {
+    const e = j.error || {};
+    if (r.status === 401 && action !== 'login') { signOut(e.message); }
+    throw Object.assign(new ApiError(e.message || 'The server could not do that. Try again.'), { code: e.code || 'server', details: e.details });
+  }
+  if (j.now) offset = j.now - (sent + Date.now()) / 2;
+  return j;
+}
+const now = () => Date.now() + offset;
 
 /* ---------- formatting ---------- */
 const plain = (v, dec) => Math.abs(v).toLocaleString('en-IN', dec === undefined ? { maximumFractionDigits: 2 } : { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -30,448 +40,366 @@ function withUnit(v, unit, dec) {
 const fmt = (k, v) => withUnit(v, k.unit, k.decimals ?? 0);
 function fmtD(k, d) {
   const need = (String(O.round3(Math.abs(d))).split('.')[1] || '').length, dec = Math.max(k.decimals ?? 0, need);
-  const u = k.unit === '%' ? 'pts' : k.unit;
-  return (d > 0 ? '+' : '−') + withUnit(Math.abs(d), u, dec);
+  return (d > 0 ? '+' : '−') + withUnit(Math.abs(d), k.unit === '%' ? 'pts' : k.unit, dec);
 }
-const goal = k => (O.lowerIsBetter(k) ? '≤ ' : '≥ ') + fmt(k, k.target);
+const goal = k => (O.lowerIsBetter(k) ? 'at most ' : 'at least ') + fmt(k, k.target);
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const one = v => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+const minutes = s => (s % 60 ? mmss(s * 1000) + ' minutes' : s / 60 + (s === 60 ? ' minute' : ' minutes'));
+const pack = () => ({ kpis: me.kpis, scoring: { decisionWeight: me.scoring.decision, healthWeight: me.scoring.health, healthAtBaseline: me.scoring.base, rounds: me.scoring.rounds } });
+const healthOf = vals => O.round1(O.health(pack(), vals));
 
-/* ---------- case window ---------- */
-function blockHTML(b){
-  switch(b.type){
-    case 'p':return `<p>${esc(b.text)}</p>`;
-    case 'stats':return `<div class="stats">${(b.items||[]).map(s=>`<div class="stat"><div class="v ${s.tone==='bad'?'bad':''}">${esc(s.value)}</div><div class="l">${esc(s.label)}</div></div>`).join('')}</div>`;
-    case 'table':return `${b.title?`<div class="tcap">${esc(b.title)}</div>`:''}<table class="stack"><thead><tr>${(b.headers||[]).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${(b.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    case 'quotes':return `<div class="quotes">${(b.items||[]).map(q=>`<q>${esc(q)}</q>`).join('')}</div>`;
-    case 'callout':return `<div class="callout">${b.title?`<b>${esc(b.title)}</b>`:''}${esc(b.text)}</div>`;
-    case 'list':return `<ul class="clist">${(b.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;
-    default:return '';
-  }
+/* ---------- the voice: one group of bars per round, louder as Business Health rises ---------- */
+const shape = i => .28 + .72 * Math.abs(Math.sin(i * 1.71 + .6) * Math.cos(i * .53 + 1.1));
+const loud = h => Math.max(.1, Math.min(1, (h - 22) / 74));
+const bars = (n, from, amp) => Array.from({ length: n }, (_, i) => `<i style="--a:${(typeof amp === 'function' ? amp(i) : amp * shape(from + i)).toFixed(3)};--d:${i}"></i>`).join('');
+
+/* ---------- sign in ---------- */
+function gate(message) {
+  clearTimeout(pollT); me = st = ans = null;
+  document.title = 'Product Odyssey';
+  $('#app').innerHTML = `<div class="gate"><header><img src="assets/logo.png" alt="prodX, The Product Management Club"></header>
+  <main><div><h1>Product Odyssey</h1><p class="lead">Vaktaa teaches people to speak, but it has gone quiet. You have one quarter to bring back its voice.</p></div>
+  <form id="login" novalidate><h2>Sign in with your team</h2>
+    <label class="fld">User ID<input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <div class="fld"><label for="pass">Password</label><div class="pw"><input id="pass" name="password" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" required><button type="button" id="peek" aria-pressed="false">Show</button></div></div>
+    <p class="err" id="gateErr" role="alert">${esc(message || '')}</p>
+    <button class="btn pri" id="btnLogin">Sign in</button>
+    <p class="small">Your team lead has the login. Capitals and hyphens in the password don't matter.</p></form></main>
+  <div class="sound" aria-hidden="true"><div class="wave">${bars(96, 3, i => (.03 + .97 * Math.pow(i / 95, 2.1)) * shape(i))}</div></div></div>`;
 }
-function renderCase(){
-  const c=pack.case||{};
-  $('#caseCo').textContent=c.company?'· '+c.company:'';
-  const secs=c.sections||[];
-  $('#caseBody').innerHTML=`
-   <div class="case-hero"><div class="co">${esc(c.company)}</div><h2>${esc(c.title)}</h2><p>${esc(c.subtitle)}</p>
-   ${c.question?`<div class="cq"><span>The case question</span>${esc(c.question)}</div>`:''}</div>
-   <nav class="cnav" aria-label="Case sections">${secs.map((s,i)=>`<button data-sec="${i}">${esc(s.heading)}</button>`).join('')}</nav>
-   ${secs.map((s,i)=>`<section class="csec" id="csec${i}"><h3>${esc(s.heading)}</h3>${(s.blocks||[]).map(blockHTML).join('')}</section>`).join('')}`;
+async function signIn() {
+  const user = $('#user').value.trim(), password = $('#pass').value, b = $('#btnLogin'), e = $('#gateErr');
+  if (!user || !password) { e.textContent = 'Enter your user ID and password.'; (user ? $('#pass') : $('#user')).focus(); return; }
+  b.disabled = true; b.textContent = 'Signing in…'; e.textContent = '';
+  try { const r = await api('login', { user, password }); token = r.token; keep.set('odyssey-token', token); await enter(); }
+  catch (x) { if ($('#gateErr')) { $('#gateErr').textContent = x.message; b.disabled = false; b.textContent = 'Sign in'; $('#pass').select(); } }
 }
-
-
-/* ---------- charts ---------- */
-const v1=(v,u)=>(v<0?'−':'')+(u==='₹'?'₹':'')+Math.abs(v)+(u==='%'?'%':u&&u!=='₹'?u:'');
-const CH={
-  beforeAfter(c){
-    const lab=c.labels||['Before','After'];
-    return `<div class="legend"><span><i style="background:var(--c2)"></i>${esc(lab[0])}</span><span><i style="background:var(--data)"></i>${esc(lab[1])}</span></div>`+
-    (c.rows||[]).map(r=>{const m=Math.max(r.before,r.after)*1.15||1,d=+(r.after-r.before).toFixed(2),g=r.better==='down'?d<0:d>0;
-      const pct=r.before?Math.round(Math.abs(d)/r.before*100):0;
-      return `<div class="ba-row"><div class="ba-l">${esc(r.label)}<span class="chg ${g?'good':'bad'}">${g?'▲ better':'▼ worse'} · ${pct}%</span></div>
-      <div class="bars"><div class="bl" data-tip="${esc(lab[0]+': '+v1(r.before,r.unit))}"><div class="bar s2" style="width:${r.before/m*100}%"></div>${esc(v1(r.before,r.unit))}</div>
-      <div class="bl" data-tip="${esc(lab[1]+': '+v1(r.after,r.unit))}"><div class="bar" style="width:${r.after/m*100}%"></div><b>${esc(v1(r.after,r.unit))}</b></div></div></div>`}).join('');
-  },
-  funnel(c){
-    const s=c.steps||[],f=s[0]?.value||1;
-    return `<div class="fun">${s.map((x,i)=>`${i?`<div class="fr"><span class="fc">↓ ${Math.round(x.value/s[i-1].value*100)}% carry on</span></div>`:''}<div class="fr" data-tip="${esc(x.label+': '+x.value)}"><div class="fb" style="width:${Math.max(12,x.value/f*100)}%">${esc(x.value)}</div><span class="fl">${esc(x.label)}</span></div>`).join('')}</div>`;
-  },
-  grouped(c){
-    const ser=c.series||[],m=Math.max(...(c.rows||[]).flatMap(r=>r.values))*1.15||1;
-    return `<div class="legend">${ser.map((n,i)=>`<span><i style="background:${i?'var(--c2)':'var(--data)'}"></i>${esc(n)}</span>`).join('')}</div>`+
-    (c.rows||[]).map(r=>`<div class="ba-row"><div class="ba-l">${esc(r.label)}</div><div class="bars">${r.values.map((v,i)=>`<div class="bl" data-tip="${esc(r.label+' · '+(ser[i]||'')+': '+v1(v,c.unit))}"><div class="bar ${i?'s2':''}" style="width:${v/m*100}%"></div>${i?'':'<b>'}${esc(v1(v,c.unit))}${i?'':'</b>'}</div>`).join('')}</div></div>`).join('');
-  },
-  targets(c){
-    return `<div class="legend"><span><i style="background:var(--ink);border-radius:50%"></i>Today</span><span><i style="background:var(--red);transform:rotate(45deg) scale(.8)"></i>Quarter target</span><span><i style="border:2px solid var(--ink);border-radius:50%;width:8px;height:8px"></i>Board goal</span><span>Right = better</span></div>`+
-    (c.rows||[]).map(r=>{const vs=[r.today,r.target,r.goal],lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.12||1,L=lo-pad,H=hi+pad;
-      const p=v=>{const x=(v-L)/(H-L)*100;return r.better==='down'?100-x:x};
-      const a=Math.min(p(r.today),p(r.target)),b=Math.max(p(r.today),p(r.target));
-      return `<div class="trow"><div class="tl">${esc(r.label)}<span>${esc(v1(r.today,r.unit))} → ${esc(v1(r.target,r.unit))} → ${esc(v1(r.goal,r.unit))}</span></div>
-      <div class="track"><div class="gap" style="left:${a}%;width:${b-a}%"></div><i class="mk t" style="left:${p(r.today)}%" data-tip="${esc('Today: '+v1(r.today,r.unit))}"></i><i class="mk q" style="left:${p(r.target)}%" data-tip="${esc('Quarter target: '+v1(r.target,r.unit))}"></i><i class="mk g" style="left:${p(r.goal)}%" data-tip="${esc('Board goal: '+v1(r.goal,r.unit))}"></i></div></div>`}).join('');
-  },
-  waterfall(c){
-    let cum=num(c.start?.value);const cols=[{l:c.start?.label||'Start',a:0,b:cum,t:'s',v:cum}];
-    (c.steps||[]).forEach(s=>{cols.push({l:s.label,a:cum,b:cum+s.delta,t:s.delta>=0?'up':'dn',v:s.delta,d:1});cum+=s.delta});
-    cols.push({l:c.end?.label||'End',a:0,b:cum,t:'end',v:cum});
-    const all=cols.flatMap(x=>[x.a,x.b]),lo0=Math.min(0,...all),hi0=Math.max(0,...all),pd=((hi0-lo0)||1)*.14,lo=lo0-pd,hi=hi0+pd,R=hi-lo,y=v=>(hi-v)/R*100;
-    const lbl=x=>((x.d||x.t==='end')&&x.v>0?'+':'')+v1(x.v,c.unit);
-    return `<div class="wf"><div class="zero" style="top:${y(0)}%"></div>${cols.map(x=>{const t=y(Math.max(x.a,x.b)),h=Math.max(1.5,Math.abs(x.b-x.a)/R*100),neg=Math.max(x.a,x.b)<=0&&!x.d||x.t==='dn';
-      return `<div class="col" data-tip="${esc(x.l+': '+lbl(x))}"><div class="wb ${x.t==='up'?'up':x.t==='dn'?'dn':x.t==='end'?'end':''}" style="top:${t}%;height:${h}%"></div><div class="wv" style="${neg?`top:calc(${t+h}% + 2px)`:`top:calc(${t}% - 18px)`}">${esc(lbl(x))}</div></div>`}).join('')}</div>
-      <div class="wfl">${cols.map(x=>`<span>${esc(x.l)}</span>`).join('')}</div>`;
-  },
-  allocation(c){
-    const it=c.items||[],tot=it.reduce((a,b)=>a+b.value,0)||1,op=[100,74,52,34,22];
-    const col=i=>`color-mix(in srgb,var(--data) ${op[i%op.length]}%,var(--c2))`;
-    return `<div class="alloc">${it.map((x,i)=>`<div style="flex:${x.value};background:${col(i)}" data-tip="${esc(x.label+': '+x.value+(c.unit||''))}">${esc(x.value)}</div>`).join('')}</div>
-    <div class="akey">${it.map((x,i)=>`<span><i style="background:${col(i)}"></i>${esc(x.label)} · <b>${Math.round(x.value/tot*100)}%</b></span>`).join('')}</div>`;
-  },
-  timeline(c){
-    const n=c.weeks||12;
-    return `<div class="tl-grid"><span class="sp"></span><div class="tl-weeks" style="grid-template-columns:repeat(${n},1fr)">${Array.from({length:n},(_,i)=>`<span>W${i+1}</span>`).join('')}</div>
-    ${(c.rows||[]).map(r=>`<span class="tl-n">${esc(r.label)}</span><div class="tl-lane" style="--n:${n}" data-tip="${esc(r.label+': W'+r.start+'–W'+r.end)}"><div class="tb" style="left:${(r.start-1)/n*100}%;width:${(r.end-r.start+1)/n*100}%"></div>${(c.gates||[]).map(g=>`<i class="gt" style="left:${g.week/n*100}%"></i>`).join('')}</div>`).join('')}</div>
-    <div class="gates">${(c.gates||[]).map(g=>`<span><b>│ W${esc(g.week)}</b> ${esc(g.label)}</span>`).join('')}</div>`;
-  }
-};
-const chartHTML=c=>CH[c.type]?`<div class="chart ${c.type==='timeline'?'wide':''}"><h4>${esc(c.title)}</h4>${c.subtitle?`<div class="sub">${esc(c.subtitle)}</div>`:''}${CH[c.type](c)}${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`:'';
-
-
-/* ---------- KPI bar ---------- */
-function kpiBar(flash) {
-  const el = $('#kbar'), r = run();
-  el.hidden = !team; if (!team) return;
-  const vals = r ? r.vals : O.startValues(pack), h = O.health(pack, vals);
-  el.innerHTML = `<div class="kh" data-tip="All KPIs combined by weight. ${O.settings(pack).base} at the start, 100 when every target is met."><span class="kl">Business Health</span><b>${one(O.round1(h))}</b><span class="kg">of 100</span></div>
-  <div class="ks">${pack.kpis.map(k => {
-    const v = vals[k.id], d = v - k.baseline, ok = O.meets(k, v), p = O.kpiHealth(k, v, O.settings(pack).base), f = flash && flash[k.id] ? (O.isBetter(k, flash[k.id]) ? 'flash-good' : 'flash-bad') : '';
-    return `<div class="kc ${f}" data-tip="${esc(`${k.label}. Now ${fmt(k, v)}, started at ${fmt(k, k.baseline)}, target ${goal(k)}`)}"><span class="kl">${esc(k.short || k.label)}</span><b>${esc(fmt(k, v))}${ok ? '<i class="ok" aria-label="on target">✓</i>' : ''}</b><span class="kg">${esc(goal(k))}</span><span class="meter"><i class="${ok ? 'met' : Math.abs(d) > 1e-9 && !O.isBetter(k, d) ? 'low' : ''}" style="width:${p}%"></i></span></div>`;
-  }).join('')}</div>`;
+function signOut(message) { token = null; as = null; keep.set('odyssey-as', null); tab = 'briefing'; once = packErr = null; keep.set('odyssey-token', null); $$('dialog[open]').forEach(d => d.close()); gate(message); }
+async function enter() {
+  const { role } = await api('whoami');
+  if (role === 'admin') { me = { role }; await adminLoad(); return; }
+  take(await api('state', { full: true })); draw(true); poll();
+}
+/* store a server answer; the full one also carries the case and plan */
+function take(r) {
+  if (r.team) me = r;
+  const was = st; st = r;
+  if (r.run && r.run.step === 'round') { if (!ans || !was?.run?.round || was.run.round.n !== r.run.round.n || !dirty) ans = { ...r.run.ans }; }
+  else { ans = null; dirty = false; }
+  return was;
+}
+const phase = r => (!r || !r.run ? 'lobby:' + (r ? r.open : '') : r.run.step + r.run.hist.length) + (r && r.revealed) + (r && r.packVersion);
+function poll() {
+  clearTimeout(pollT);
+  pollT = setTimeout(async () => {
+    if (!token || !st) return;
+    if (!busy && !document.hidden) try {
+      const old = phase(st), wasOpen = st.open, blank = JSON.stringify(ans), r = await api('state');
+      if (!busy) {
+        const quiet = Date.now() - edited > 4000 && !dirty; take(r);
+        if (phase(st) !== old) { if (st.open !== wasOpen || me.packVersion !== st.packVersion) take(await api('state', { full: true })); draw(true); }
+        else if (st.run?.step === 'round' && quiet && JSON.stringify(ans) !== blank && document.activeElement?.id !== 'blk') draw();   // a teammate changed an answer
+      }
+    } catch (e) { /* the next poll tries again */ }
+    if (st) poll();
+  }, st?.run ? 8000 : 5000);
+}
+/* run one player action with the button held */
+async function act(action, body) {
+  if (busy) return; busy = true; const b = document.activeElement; if (b?.tagName === 'BUTTON') b.disabled = true;
+  try { take(await api(action, body)); draw(true); }
+  catch (e) { if (token) { toast(e.message); if (b) b.disabled = false; } }
+  finally { busy = false; }
 }
 
-/* ---------- team list ---------- */
-const doneRuns = () => pack.teams.filter(t => runs[t.id]?.result);
-function steps() {
-  const r = run(), n = O.settings(pack).rounds, labs = ['Deck', ...Array.from({ length: n }, (_, i) => 'R' + (i + 1)), 'Result'];
-  const cur = !r ? 0 : r.step === 'final' ? n + 1 : r.step === 'round' ? r.hist.length + 1 : r.hist.length;
-  $('#steps').innerHTML = team ? labs.map((l, i) => `<span class="${i === cur ? 'on' : i < cur ? 'done' : ''}"${i === cur ? ' aria-current="step"' : ''}>${l}</span>`).join('') : '';
+/* ---------- frame ---------- */
+function frame(inner, solo) {
+  const testing = me.role === 'test', playing = st.run?.step === 'round';
+  return `<header class="top${st.run ? ' playing' : ''}"><img src="assets/logo.png" alt="prodX"><span class="who">${testing ? 'Test login' : esc(me.team.name)}</span>
+    ${testing ? `<select id="as" aria-label="Simulation to test"${playing ? ' disabled' : ''}>${me.teams.map(t => `<option value="${esc(t.id)}"${t.id === me.team.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select>${st.run ? '<button id="btnReplay">Replay</button>' : ''}` : ''}
+    ${st.run ? '<button id="btnCase">Case file</button>' : ''}<button id="btnTheme">${dark() ? 'Light' : 'Dark'} mode</button><button id="btnOut">Sign out</button></header>
+    ${st.run ? band() : ''}<main class="room${solo ? ' solo' : ''}">${solo ? '' : wall()}<section class="sheet" id="sheet">${inner}</section></main>`;
 }
-const stateOf = t => { const r = runs[t.id]; return !r ? '' : r.result ? (revealed ? one(r.result.total) + ' / 100' : 'Finished') : 'In progress'; };
-function fillTeams() {
-  $('#teamSel').innerHTML = `<option value="">Select a team…</option>` + pack.teams.map(t => `<option value="${esc(t.id)}">${esc(t.name)}${stateOf(t) ? ' (' + stateOf(t) + ')' : ''}</option>`).join('');
-  $('#teamSel').value = team ? team.id : '';
-  $('#arenaSub').hidden = !!team; $('#arenaSub').textContent = pack.teams.length + ' team' + (pack.teams.length > 1 ? 's' : '') + ' loaded';
+function band() {
+  const r = st.run, n = r.rounds, live = r.step === 'round', h = healthOf(r.vals);
+  const segs = Array.from({ length: n }, (_, i) => {
+    const x = r.hist[i], on = live && i === r.hist.length, a = x ? loud(healthOf(x.after)) : on ? loud(h) * .55 : .05;
+    return `<div class="seg ${x ? 'played' : on ? 'now' : ''}"${on ? ' aria-current="step"' : ''}><div class="sw" aria-hidden="true"><div class="wave">${bars(18, i * 18, x || on ? a : () => .05)}</div></div><p><span>Round ${i + 1}</span><span>${x ? x.total + '<span class="sr"> points</span>/14' : on ? 'Now' : ''}</span></p></div>`;
+  }).join('');
+  return `<div class="band"><div class="hv" data-tip="All KPIs combined by weight. ${me.scoring.base} at the start, 100 when every target is met."><b id="hv">${one(h)}</b><span>Business Health</span></div>
+  <div class="segs">${segs}</div><div class="ck" id="ck">${live ? `<b id="ckv">${mmss(r.round.deadline - now())}</b><span>left</span>` : ''}</div></div>`;
 }
-function lockControls() {
-  const on = live();
-  $('#teamSel').disabled = on; $('#teamSel').title = on ? 'Lock in this round first' : '';
-  $('#btnReset').hidden = !run(); disarm($('#btnReset'), 'Reset team');
+function wall() {
+  const r = st.run, last = r.step === 'reveal' ? r.hist[r.hist.length - 1] : null, base = me.scoring.base;
+  return `<aside class="kpis" aria-label="KPIs" tabindex="0"><h3>The business right now</h3><div class="kl">${me.kpis.map(k => {
+    const v = r.vals[k.id], d = last ? last.delta[k.id] : 0, met = O.meets(k, v), up = O.isBetter(k, v - k.baseline);
+    return `<div class="kpi${d ? ' moved' : ''}" style="--s:${base}%" data-tip="${esc(`${k.label}. Started at ${fmt(k, k.baseline)}. Target: ${goal(k)}. Counts for ${k.weight}% of Business Health.`)}"><span class="kn">${esc(k.short || k.label)}</span><b>${esc(fmt(k, v))}</b><span class="kt">${met ? 'Target met' : 'Target ' + esc(fmt(k, k.target))}</span><span class="kd ${d ? (O.isBetter(k, d) ? 'good' : 'bad') : ''}">${d ? esc(fmtD(k, d)) : ''}</span><span class="bar2"><i class="${met ? 'met' : up ? 'up' : Math.abs(v - k.baseline) > 1e-9 ? 'low' : ''}" data-w="${O.kpiHealth(k, v, base)}" style="width:${O.kpiHealth(k, fresh && last ? last.before[k.id] : v, base)}%"></i></span></div>`;
+  }).join('')}</div></aside>`;
 }
-function home() {
-  const s = O.settings(pack);
-  $('#stage').innerHTML = `<div class="empty"><h2 tabindex="-1">Select a team to begin</h2><p>Each team starts with a short analysis of its deck, then plays ${s.rounds} timed rounds built from its own proposal.</p>
-  <div class="tgrid">${pack.teams.map(t => `<button class="tcard" data-team="${esc(t.id)}">${stateOf(t) ? `<em>${esc(stateOf(t))}</em>` : ''}<b>${esc(t.name)}</b><span>${esc(t.thesis || t.deck || '')}</span></button>`).join('')}</div></div>
-  <h3 class="h3s">How scoring works</h3>
-  <div class="two"><div class="panel"><h4>${s.decision} points for decisions</h4><p>${s.rounds} rounds of 14 points: a choice (6), a slider (5) and a calculation (3).</p></div>
-  <div class="panel"><h4>${s.health} points for Business Health</h4><p>Choices and sliders move the KPIs below. Health starts at ${s.base} and reaches 100 when every target is met.</p></div></div>
-  <p class="small">Score 8 or more in a round and the next one builds on success. Score less and it becomes a recovery round. Ties go to the higher Business Health, then the faster total time.</p>
-  <table class="stack"><thead><tr><th>KPI</th><th>Area</th><th class="num">Start</th><th class="num">Target</th><th class="num">Weight</th></tr></thead><tbody>${pack.kpis.map(k => `<tr><td>${esc(k.label)}</td><td>${esc(k.category || '')}</td><td class="num">${esc(fmt(k, k.baseline))}</td><td class="num">${esc(goal(k))}</td><td class="num">${esc(k.weight)}%</td></tr>`).join('')}</tbody></table>`;
-}
-function pickTeam(id) {
-  if (live() && id !== team.id) return;
-  team = pack.teams.find(t => t.id === id) || null;
-  store.set(atKey(), team ? team.id : null);
-  draw(true);
-}
-/* one entry point for whatever the current state is */
 function draw(top) {
-  const r = run();
-  $('#timer').hidden = true;
-  if (!team) home(); else if (!r) analysis(); else if (r.step === 'round') roundView(); else if (r.step === 'reveal') revealView(); else finalView();
-  kpiBar(r && r.step === 'reveal' ? r.hist[r.hist.length - 1].delta : null); fillTeams(); steps(); lockControls();
-  if (top) { $('#stage').scrollTop = 0; if (innerWidth < 1000 && $('#arenaWin').getBoundingClientRect().top < 0) $('#arenaWin').scrollIntoView(); }
+  fresh = !!top; const r = st.run, x = scrollX, y = scrollY;
+  document.title = (me.role === 'test' ? 'Test: ' : '') + me.team.name + ', Product Odyssey';
+  $('#app').innerHTML = !r ? frame(lobby(), true) : r.step === 'round' ? frame(round()) : r.step === 'reveal' ? frame(reveal()) : frame(final(), true);
+  fresh = false; $('.sheet').scrollTop = 0;
+  if (r?.step === 'round') { showSlider(); showLock(); tick(); }
+  requestAnimationFrame(() => $$('.bar2 i').forEach(i => { i.style.width = i.dataset.w + '%'; }));
+  if (top) { scrollTo(0, 0); $('#sheet h1,#sheet h2')?.focus({ preventScroll: true }); } else scrollTo(x, y);
 }
 
-/* ---------- deck analysis ---------- */
-function analysis() {
-  const a = team.analysis || {}, first = roundById(team.start);
-  $('#stage').innerHTML = `
-  <div class="ahead"><div class="k">${esc(team.deck || '')}</div><h2 tabindex="-1">${esc(team.name)}</h2>
-   ${team.thesis ? `<p style="font-size:18px;font-weight:600">${esc(team.thesis)}</p>` : ''}
-   ${team.northStar ? `<span class="ns">North star: ${esc(team.northStar)}</span>` : ''}
-   ${a.summary ? `<p>${esc(a.summary)}</p>` : ''}</div>
+/* ---------- before the clock ---------- */
+function lobby() {
+  const tabs = [['briefing', 'Briefing'], ['case', 'Case file'], ['plan', 'Your plan']], s = me.scoring;
+  const start = `<div class="go"><div><h3>Ready for round 1?</h3><p>The ${minutes(me.firstRound)} start when you press the button. ${me.role === 'test' ? 'This is a test run, so you can replay it.' : 'Your team has one attempt.'}</p></div><button class="btn pri" id="btnStart">Start round 1</button></div>`;
+  const wait = `<div class="go wait"><div><h3>The simulation is not open yet</h3><p>The ProdX team will open it for everyone together. This page updates by itself, so keep it open.</p></div></div>`;
+  const cta = st.open ? start : wait, to = (id, t) => `<div class="go"><p>${id === 'case' ? 'Next, go over the case so the numbers are fresh.' : 'Next, see how we read your plan.'}</p><button class="btn pri" data-tab="${id}">${t}</button></div>`;
+  const body = tab === 'case' ? caseHTML() + to('plan', 'See your plan') : tab === 'plan' ? planHTML() + cta : `
+    <h1 class="hello" tabindex="-1">${esc(me.team.name)}</h1>
+    <p class="intro">Your proposal for ${esc(me.case.company || 'the company')} goes live today. Over one quarter, ${s.rounds} decisions will show whether it holds up.</p>
+    <div class="rules">
+      <div><h3>${s.rounds} rounds, ${minutes(me.firstRound)} each</h3><p>Every round has one choice, one slider and one calculation. Keep a calculator ready.</p></div>
+      <div><h3>One decision leads to the next</h3><p>Score 8 of 14 or more and you build on success. Score less and you get a recovery round.</p></div>
+      <div><h3>${s.decision} points for decisions, ${s.health} for the business</h3><p>Good choices move the KPIs. Business Health starts at ${s.base} and reaches 100 when every target is met.</p></div>
+      <div><h3>The clock never stops</h3><p>If you refresh or lose connection, sign in again. Your answers are saved, but time keeps running.</p></div>
+      <div><h3>Lock in to submit</h3><p>You can't change an answer after locking in. If time runs out, whatever you have entered is submitted.</p></div>
+      <div><h3>Play on one device</h3><p>Teammates can sign in and follow along, but the last answer entered on any device is the one that counts.</p></div>
+    </div>${to('case', 'Read the case')}`;
+  return `<nav class="tabs" aria-label="Before you start">${tabs.map(([id, t]) => `<button data-tab="${id}"${tab === id ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>${body}`;
+}
+function block(b) {
+  switch (b.type) {
+    case 'p': return `<p>${esc(b.text)}</p>`;
+    case 'stats': return `<div class="stats">${(b.items || []).map(s => `<div class="stat"><div class="v ${s.tone === 'bad' ? 'bad' : ''}">${esc(s.value)}</div><div class="l">${esc(s.label)}</div></div>`).join('')}</div>`;
+    case 'table': return `${b.title ? `<div class="tcap">${esc(b.title)}</div>` : ''}<table class="stack"><thead><tr>${(b.headers || []).map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${(b.rows || []).map(r => `<tr>${r.map((c, i) => `<td${i && r.length > 2 ? ` data-h="${esc(b.headers[i])}"` : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    case 'quotes': return `<div class="quotes">${(b.items || []).map(q => `<q>${esc(q)}</q>`).join('')}</div>`;
+    case 'callout': return `<div class="callout">${b.title ? `<b>${esc(b.title)}</b>` : ''}${esc(b.text)}</div>`;
+    case 'list': return `<ul>${(b.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    default: return '';
+  }
+}
+function caseHTML() {
+  const c = me.case, secs = c.sections || [];
+  return `<div class="doc"><h2 tabindex="-1">${esc(c.title)}</h2><p>${esc(c.subtitle)}</p>${c.question ? `<p class="ques">${esc(c.question)}</p>` : ''}
+  <nav class="jump" aria-label="Case sections">${secs.map((s, i) => `<button class="btn sm" data-sec="${i}">${esc(s.heading)}</button>`).join('')}</nav>
+  ${secs.map((s, i) => `<section data-csec="${i}"><h3>${esc(s.heading)}</h3>${(s.blocks || []).map(block).join('')}</section>`).join('')}</div>`;
+}
+function planHTML() {
+  const t = me.team, a = t.analysis;
+  if (!a) return `<div class="doc"><h2 tabindex="-1">Your plan</h2><p>How we read your deck will appear here when the simulation opens.</p></div>`;
+  const list = x => `<ul>${x.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+  return `<div class="doc"><h2 tabindex="-1">${esc(t.thesis || 'Your plan')}</h2>${t.northStar ? `<p class="ns">North star: ${esc(t.northStar)}</p>` : ''}${a.summary ? `<p>${esc(a.summary)}</p>` : ''}
   ${a.stats ? `<div class="stats">${a.stats.map(s => `<div class="stat"><div class="v ${s.tone === 'bad' ? 'bad' : ''}">${esc(s.value)}</div><div class="l">${esc(s.label)}</div>${s.note ? `<div class="n">${esc(s.note)}</div>` : ''}</div>`).join('')}</div>` : ''}
-  ${a.bets ? `<h3 class="h3s">What they propose to build</h3><div class="bets">${a.bets.map(b => `<div class="bet"><h4>${esc(b.title)}</h4><div class="pod">${esc(b.team || '')}</div><ul>${(b.points || []).map(p => `<li>${esc(p)}</li>`).join('')}</ul><div class="mv">${esc(b.moves || '')}</div></div>`).join('')}</div>` : ''}
-  ${a.notDoing ? `<div class="chips" style="margin-top:10px"><span class="small" style="align-self:center">Not doing:</span>${a.notDoing.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
-  ${a.charts ? `<h3 class="h3s">The numbers behind it</h3><div class="charts">${a.charts.map(chartHTML).join('')}</div>` : ''}
-  ${(a.strengths || a.probes) ? `<h3 class="h3s">Panel view</h3><div class="two">
-    ${a.strengths ? `<div class="panel"><h4 class="good">✓ What holds up</h4><ul>${a.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-    ${a.probes ? `<div class="panel"><h4 class="warn">? What we will test</h4><ul>${a.probes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>` : ''}
-  <div class="cta"><div><h3>Ready for round 1?</h3><p>The ${mmss(first.timeLimitSec * 1000)} clock starts as soon as you press the button. Answers cannot be changed after you lock them in.</p></div><button class="btn" id="btnStart">Start round 1</button></div>`;
+  ${a.bets ? `<h3>What you propose to build</h3><div class="bets">${a.bets.map(b => `<div class="bet"><h4 style="margin:0">${esc(b.title)}</h4><div class="small">${esc(b.team || '')}</div>${list(b.points || [])}<div class="mv">${esc(b.moves || '')}</div></div>`).join('')}</div>` : ''}
+  ${a.notDoing ? `<p><b>Not doing:</b> ${a.notDoing.map(esc).join(', ')}.</p>` : ''}
+  ${a.charts ? `<h3>The numbers behind it</h3><div class="charts">${a.charts.map(window.OdysseyChart).join('')}</div>` : ''}
+  ${a.strengths || a.probes ? `<div class="two">${a.strengths ? `<div><h3>What holds up</h3>${list(a.strengths)}</div>` : ''}${a.probes ? `<div><h3>What we will test</h3>${list(a.probes)}</div>` : ''}</div>` : ''}</div>`;
 }
 
 /* ---------- a live round ---------- */
-function openRound(id) {
-  const r = run(), q = roundById(id), now = Date.now();
-  Object.assign(r, { step: 'round', rid: id, startedAt: now, deadline: now + q.timeLimitSec * 1000, ans: { mcq: null, slider: null, blank: '' } });
-  save(); draw(true); $('#stage h2')?.focus({ preventScroll: true });
+const SRC = { case: 'from the case', proposal: 'from your plan', assumed: 'assumed', 'worked out': 'worked out' };
+function round() {
+  const r = st.run, q = r.round, { mcq: m, slider: s, blank: b } = q, u = b.unit.startsWith('₹') ? b.unit.slice(1).trim() : b.unit;
+  return `<div class="rh"><span>Round ${q.n} of ${r.rounds}</span>${q.week ? `<span>${esc(q.week)}</span>` : ''}${r.version ? `<span>${r.version === 'strong' ? 'Building on success' : 'Recovery round'}</span>` : ''}</div>
+  <h2 tabindex="-1">${esc(q.title)}</h2><p class="scen">${esc(q.scenario)}</p>
+  ${q.data.length ? `<dl class="dat">${q.data.map(d => `<div><dt>${esc(d.label)}</dt><dd>${esc(d.value)}${d.source ? `<small>${esc(SRC[d.source] || d.source)}</small>` : ''}</dd></div>`).join('')}</dl>` : ''}
+  <section class="q"><div class="qh"><h3 id="mq">${esc(m.prompt)}</h3><span>Choice, 6 points</span></div>
+    <div class="opts" role="radiogroup" aria-labelledby="mq">${m.options.map((o, i) => `<button class="opt" role="radio" data-opt="${esc(o.id)}" aria-checked="${o.id === ans.mcq}" tabindex="${o.id === ans.mcq || (!ans.mcq && !i) ? 0 : -1}"><span class="lt">${esc(o.id)}</span><span>${esc(o.text)}</span></button>`).join('')}</div></section>
+  <section class="q"><div class="qh"><h3 id="sq">${esc(s.prompt)}</h3><span>Slider, 5 points</span></div>
+    <div class="sli" id="sli"><output id="sv" for="si"></output><div class="slr"><button class="stp" data-step="-1" aria-label="Less">−</button><input type="range" id="si" min="${s.min}" max="${s.max}" step="${s.step}" value="${ans.slider ?? s.min}" aria-labelledby="sq"><button class="stp" data-step="1" aria-label="More">+</button></div>
+    <div class="sle"><span>${esc(withUnit(s.min, s.unit))}</span><span>${esc(withUnit(s.max, s.unit))}</span></div></div></section>
+  <section class="q"><div class="qh"><h3 id="bq">${esc(b.prompt)}</h3><span>Calculation, 3 points</span></div>
+    <div class="bf"><button class="stp" id="sign" aria-label="Switch between plus and minus">±</button><label>${b.unit.startsWith('₹') ? '<span>₹</span>' : ''}<input id="blk" type="text" inputmode="decimal" autocomplete="off" placeholder="Your answer" value="${esc(ans.blank)}" aria-labelledby="bq">${u ? `<span>${esc(u)}</span>` : ''}</label></div></section>
+  <div class="lockbar"><p id="hint" aria-live="polite"></p><button class="btn pri" id="btnLock">Lock in</button></div>`;
 }
-function start() {
-  if (run()) return;
-  runs[team.id] = { step: 'round', hist: [], vals: O.startValues(pack), version: null };
-  openRound(team.start);
-}
-const missing = () => { const a = run().ans, m = []; if (!a.mcq) m.push('the choice'); if (a.slider === null) m.push('the slider'); if (O.parseBlank(a.blank) === null) m.push('the calculation'); return m; };
-const TAG = { case: 'Case', proposal: 'Proposal', assumed: 'Assumed', 'worked out': 'Worked out' };
-function roundView() {
-  const r = run(), q = roundById(r.rid), a = r.ans, m = O.input(q, 'mcq'), s = O.input(q, 'slider'), b = O.input(q, 'blank'), n = O.settings(pack).rounds;
-  const at = a.slider === null ? s.min : a.slider;
-  $('#stage').innerHTML = `<div class="rhead">Round ${r.hist.length + 1} of ${n}<span>${esc(q.week || '')}</span>${r.version ? `<span class="ver">${r.version === 'strong' ? 'Building on success' : 'Recovery round'}</span>` : ''}</div>
-  <h2 class="rtitle" tabindex="-1">${esc(q.title)}</h2>
-  <p class="scen">${esc(q.scenario)}</p>
-  ${q.data?.length ? `<dl class="dat">${q.data.map(d => `<div><dt>${esc(d.label)}</dt><dd>${esc(d.value)}</dd>${d.source ? `<span class="src ${d.source === 'assumed' ? 'as' : ''}">${esc(TAG[d.source] || d.source)}</span>` : ''}</div>`).join('')}</dl>` : ''}
-  <section class="inp"><div class="ih"><h3 id="mcqQ">${esc(m.prompt)}</h3><span>${O.POINTS.mcq} points</span></div>
-   <div class="opts" role="radiogroup" aria-labelledby="mcqQ">${m.options.map((o, i) => `<button class="opt" role="radio" data-opt="${esc(o.id)}" aria-checked="${o.id === a.mcq}" tabindex="${o.id === a.mcq || (!a.mcq && !i) ? 0 : -1}"><span class="lt">${esc(o.id)}</span><span>${esc(o.text)}</span></button>`).join('')}</div></section>
-  <section class="inp"><div class="ih"><h3 id="sliQ">${esc(s.prompt)}</h3><span>${O.POINTS.slider} points</span></div>
-   <div class="sli ${a.slider === null ? 'unset' : ''}" id="sli"><output id="sliV" for="sliI"></output>
-   <div class="slr"><button class="stp" data-step="-1" aria-label="Less">−</button><input type="range" id="sliI" min="${s.min}" max="${s.max}" step="${s.step}" value="${at}" aria-labelledby="sliQ"><button class="stp" data-step="1" aria-label="More">+</button></div>
-   <div class="sle"><span>${esc(withUnit(s.min, s.unit))}</span><span>${esc(withUnit(s.max, s.unit))}</span></div></div></section>
-  <section class="inp"><div class="ih"><h3><label for="blk">${esc(b.prompt)}</label></h3><span>${O.POINTS.blank} points</span></div>
-   <div class="blk"><button class="stp" id="sign" aria-label="Switch between plus and minus">±</button><div class="bf">${b.unit.startsWith('₹') ? '<span>₹</span>' : ''}<input id="blk" type="text" inputmode="decimal" autocomplete="off" placeholder="Your answer" value="${esc(a.blank)}">${(u => u ? `<span>${esc(u)}</span>` : '')(b.unit.startsWith('₹') ? b.unit.slice(1).trim() : b.unit)}</div></div>
-   <p class="small" id="blkMsg">Numbers only. This affects your score, not the KPIs.</p></section>
-  <div class="lockrow"><button class="btn pri" id="btnLock">Lock in</button><span class="hint" id="lockHint" aria-live="polite"></span></div>`;
-  showSlider(); showLock(); tick();
-}
+const live = () => st?.run?.step === 'round' && !!ans;
+const missing = () => { const m = []; if (!ans.mcq) m.push('the choice'); if (ans.slider === null) m.push('the slider'); if (O.parseBlank(ans.blank) === null) m.push('the calculation'); return m; };
 function showSlider() {
-  const s = O.input(roundById(run().rid), 'slider'), el = $('#sliI'), v = Number(el.value), set = run().ans.slider !== null, t = withUnit(v, s.unit);
-  $('#sli').classList.toggle('unset', !set);
-  $('#sliV').textContent = set ? t : 'Not set yet';
-  el.setAttribute('aria-valuetext', set ? t : 'Not set yet');
-  el.style.setProperty('--p', (v - s.min) / (s.max - s.min) * 100 + '%');
+  const s = st.run.round.slider, el = $('#si'), v = Number(el.value), set = ans.slider !== null, t = set ? withUnit(v, s.unit) : 'Move to set';
+  $('#sli').classList.toggle('unset', !set); $('#sv').textContent = t; el.setAttribute('aria-valuetext', set ? t : 'Not set yet');
+  el.style.setProperty('--p', set ? (v - s.min) / (s.max - s.min) * 100 + '%' : '0%');
 }
 function showLock() {
-  const m = missing();
-  $('#btnLock').disabled = m.length > 0;
-  $('#lockHint').textContent = m.length ? 'Still to fill in: ' + m.join(', ') + '.' : 'You cannot change your answers after this.';
+  if (!$('#btnLock')) return; const m = missing();
+  $('#btnLock').disabled = m.length > 0 || busy;
+  $('#hint').textContent = saveState || (m.length ? 'Still to fill in: ' + m.join(', ') + '.' : 'All three answered. You can’t change them after locking in.');
+}
+function touched() { edited = Date.now(); dirty = true; showLock(); clearTimeout(saveT); saveT = setTimeout(saveDraft, 450); }
+async function saveDraft() {
+  if (!live() || !dirty || busy) return; if (saving) { saveT = setTimeout(saveDraft, 250); return; }
+  saving = true; const n = st.run.round.n, sent = JSON.stringify(ans);
+  try {
+    const r = await api('draft', { n, ans });
+    saveState = ''; if (live() && st.run.round.n === n) { if (JSON.stringify(ans) === sent) dirty = false; if (phase(r) !== phase(st)) { take(r); draw(true); } }
+  } catch (e) { if (token && live()) { saveState = 'Not saved yet. Reconnecting…'; clearTimeout(saveT); saveT = setTimeout(saveDraft, 1500); } }
+  finally { saving = false; if (live()) showLock(); }
 }
 function choose(id, focus) {
-  if (!live()) return; run().ans.mcq = id; save();
-  document.querySelectorAll('.opt').forEach(o => { const on = o.dataset.opt === id; o.setAttribute('aria-checked', on); o.tabIndex = on ? 0 : -1; if (on && focus) o.focus(); });
-  showLock();
+  if (!live() || busy) return; ans.mcq = id;
+  $$('.opt').forEach(o => { const on = o.dataset.opt === id; o.setAttribute('aria-checked', on); o.tabIndex = on ? 0 : -1; if (on && focus) o.focus(); }); touched();
 }
-function setSlider() { if (!live()) return; run().ans.slider = Number($('#sliI').value); save(); showSlider(); showLock(); }
-function cleanNumber(t) {
-  t = t.replace(/[−–]/g, '-').replace(/[^\d.\-]/g, '');
-  const neg = t.startsWith('-'); t = t.replace(/-/g, '');
-  const i = t.indexOf('.'); if (i >= 0) t = t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, '');
-  return (neg ? '-' : '') + t.slice(0, 14);
-}
+function setSlider() { if (!live() || busy) return; ans.slider = Number($('#si').value); showSlider(); touched(); }
 function setBlank(raw) {
-  const el = $('#blk'), c = cleanNumber(raw), bad = /[^\d.,\s₹%\-−–]/.test(raw);
+  if (!live() || busy) return;
+  let t = raw.replace(/[−–]/g, '-').replace(/[^\d.\-]/g, ''); const neg = t.startsWith('-'); t = t.replace(/-/g, '');
+  const i = t.indexOf('.'); if (i >= 0) t = t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, '');
+  const c = (neg ? '-' : '') + t.slice(0, 14), el = $('#blk');
   if (el.value !== c) { const p = Math.max(0, el.selectionStart - (el.value.length - c.length)); el.value = c; try { el.setSelectionRange(p, p); } catch (e) {} }
-  $('#blkMsg').textContent = bad ? 'Only numbers work here.' : 'Numbers only. This affects your score, not the KPIs.';
-  $('#blkMsg').classList.toggle('bad', bad);
-  run().ans.blank = c; save(); showLock();
+  ans.blank = c; touched();
 }
-function lock(timedOut) {
-  const r = run(); if (!r || r.step !== 'round' || (!timedOut && missing().length)) return;
-  const q = roundById(r.rid), s = O.input(q, 'slider'), b = O.input(q, 'blank'), limit = q.timeLimitSec * 1000;
-  const x = O.scoreRound(q, r.ans), nx = O.nextRound(q, x.total), before = { ...r.vals };
-  r.vals = O.applyDelta(r.vals, x.delta);
-  const lo = x.bandIndex > 0 ? s.bands[x.bandIndex - 1].upTo : null;
-  /* a self-contained record, so results survive a reload or an edited pack */
-  r.hist.push({
-    id: q.id, week: q.week || '', title: q.title, version: r.version, timedOut: !!timedOut, timeMs: timedOut ? limit : Math.min(limit, Math.max(0, Date.now() - r.startedAt)),
-    points: x.points, total: x.total, delta: x.delta, before, after: { ...r.vals },
-    mcq: x.option && { id: x.option.id, text: x.option.text, why: x.option.why },
-    slider: x.band && { value: withUnit(r.ans.slider, s.unit), why: x.band.why, lo, hi: x.band.upTo },
-    blank: { given: x.blankValue === null ? null : withUnit(x.blankValue, b.unit), right: x.blankRight, answer: withUnit(b.answer, b.unit), working: b.working },
-    next: nx
-  });
-  r.step = 'reveal'; delete r.ans; delete r.deadline; delete r.startedAt;
-  if (!nx) finish(r);
-  save(); draw(true); $('#stage h2')?.focus({ preventScroll: true });
-}
-function finish(r) {
-  const pts = r.hist.reduce((a, h) => a + h.total, 0);
-  r.result = { ...O.finalScore(pack, pts, r.vals), points: pts, timeMs: r.hist.reduce((a, h) => a + h.timeMs, 0), at: new Date().toISOString() };
+async function lock(timeUp) {
+  if (!live() || busy || (!timeUp && missing().length)) return;
+  busy = true; clearTimeout(saveT); const n = st.run.round.n, mine = { ...ans }; showLock(); $('#btnLock').textContent = 'Locking in…';
+  while (token && st?.run?.step === 'round' && st.run.round.n === n) {
+    try { const r = await api('lock', { n, ans: mine }); if (r.run.step === 'round' && r.run.round.n === n) { await new Promise(f => setTimeout(f, 400)); continue; } dirty = false; saveState = ''; take(r); draw(true); }
+    catch (e) {
+      if (!token) break;
+      if (e.code !== 'offline' && e.code !== 'busy' && e.code !== 'server') { toast(e.message); break; }
+      $('#hint').textContent = 'No connection. Trying again…'; await new Promise(f => setTimeout(f, 1500));
+    }
+  }
+  busy = false; if (live() && $('#btnLock')) { $('#btnLock').textContent = 'Lock in'; showLock(); }
 }
 
-/* ---------- after lock in ---------- */
-function revealView() {
-  const r = run(), h = r.hist[r.hist.length - 1], n = O.settings(pack).rounds, last = !h.next, q = last ? null : roundById(h.next.id);
-  const tone = p => (p >= 1 ? 'good' : p > 0 ? 'warn' : 'bad');
-  const row = (name, pts, max, given, why) => `<div class="rv"><div class="rvp ${tone(pts / max)}"><b>${pts}</b><span>of ${max}</span></div><div><div class="small">${name}</div><div class="rvg">${given}</div><p>${why}</p></div></div>`;
-  const hb = O.round1(O.health(pack, h.before)), ha = O.round1(O.health(pack, h.after)), moved = pack.kpis.filter(k => num(h.delta[k.id]));
-  $('#stage').innerHTML = `<div class="rhead">Round ${r.hist.length} of ${n}<span>${esc(h.week)}</span></div>
-  <div class="rtop"><h2 class="rtitle" tabindex="-1">You scored ${h.total} of 14</h2><span class="small">${h.timedOut ? 'Time ran out' : 'Time used: ' + mmss(h.timeMs)}</span></div>
-  ${h.timedOut ? '<p class="msg err">Time ran out, so your answers were submitted as they were. Empty inputs scored zero.</p>' : ''}
-  <div class="rvs">
-   ${row('Your choice', h.points.mcq, O.POINTS.mcq, h.mcq ? `${esc(h.mcq.id)}. ${esc(h.mcq.text)}` : 'No choice made', h.mcq ? esc(h.mcq.why) : 'Nothing was selected.')}
-   ${row('Your slider', h.points.slider, O.POINTS.slider, h.slider ? esc(h.slider.value) : 'Not set', h.slider ? esc(h.slider.why) : 'The slider was not moved.')}
-   ${row('Your calculation', h.points.blank, O.POINTS.blank, h.blank.given === null ? 'No answer' : esc(h.blank.given) + (h.blank.right ? ', correct' : ', not correct'), `<b>Answer: ${esc(h.blank.answer)}.</b> ${esc(h.blank.working)}`)}
-  </div>
-  <h3 class="h3s">What changed</h3>
-  <div class="impact"><div class="imp hl"><div class="il">Business Health<span class="${ha >= hb ? 'good' : 'bad'}">${ha >= hb ? '▲' : '▼'} ${one(Math.abs(ha - hb))}</span></div><div class="iv"><s>${one(hb)} →</s> ${one(ha)}</div></div>
-  ${moved.map(k => { const d = h.delta[k.id]; return `<div class="imp"><div class="il">${esc(k.label)}<span class="${O.isBetter(k, d) ? 'good' : 'bad'}">${d > 0 ? '▲' : '▼'} ${esc(fmtD(k, d))}</span></div><div class="iv"><s>${esc(fmt(k, h.before[k.id]))} →</s> ${esc(fmt(k, h.after[k.id]))}</div></div>`; }).join('')}</div>
-  <div class="cta"><div>${last ? '<h3>All rounds done</h3><p>See the final score and how the business ended up.</p>' : `<h3>${h.next.version === 'strong' ? 'Next: build on success' : 'Next: a recovery round'}</h3><p>${h.next.version === 'strong' ? 'You passed 8 points.' : 'You scored below 8 points.'} The ${mmss(q.timeLimitSec * 1000)} clock starts when you press the button.</p>`}</div><button class="btn" id="btnNext">${last ? 'See the result' : 'Start round ' + (r.hist.length + 1)}</button></div>`;
+/* ---------- consequence ---------- */
+function moves(kpi) {
+  const l = me.kpis.filter(k => kpi && kpi[k.id]);
+  return l.length ? `<ul class="moves">${l.map(k => `<li class="${O.isBetter(k, kpi[k.id]) ? 'good' : 'bad'}">${O.isBetter(k, kpi[k.id]) ? '▲' : '▼'} ${esc(k.short || k.label)} ${esc(fmtD(k, kpi[k.id]))}</li>`).join('')}</ul>` : '';
 }
-function next() {
-  const r = run(); if (!r || r.step !== 'reveal') return;
-  const h = r.hist[r.hist.length - 1];
-  if (!h.next) { r.step = 'final'; save(); draw(true); $('#stage h2')?.focus({ preventScroll: true }); return; }
-  r.version = h.next.version; openRound(h.next.id);
+function reveal() {
+  const r = st.run, h = r.hist[r.hist.length - 1], a = healthOf(h.before), b = healthOf(h.after), d = O.round1(b - a), last = !h.next;
+  const say = h.total >= 12 ? 'The plan is landing' : h.total >= 8 ? 'Good progress, with gaps' : d < 0 ? 'The business took a hit' : 'A weak round';
+  const row = (pt, max, given, why, kpi) => `<div class="why"><div class="pt">${pt}<small>of ${max}</small></div><div><h3>${given}</h3><p>${why}</p>${moves(kpi)}</div></div>`;
+  return `<div class="rh"><span>Round ${r.hist.length} of ${r.rounds}</span>${h.week ? `<span>${esc(h.week)}</span>` : ''}<span>${h.timedOut ? 'Time ran out' : 'Used ' + mmss(h.timeMs)}</span></div>
+  <div class="verdict"><b aria-hidden="true">${h.total}</b><div><h2 tabindex="-1"><span class="sr">${h.total} of 14 points. </span>${say}</h2><p class="small">of 14 points. Business Health ${d === 0 ? 'did not move' : `went ${d > 0 ? 'up' : 'down'} ${one(Math.abs(d))} to ${one(b)}`}.</p></div></div>
+  ${h.timedOut ? '<p class="err" style="margin-top:18px">Your answers were submitted as they were when time ran out. Anything left empty scored zero.</p>' : ''}
+  ${h.mcq ? row(h.points.mcq, 6, `${esc(h.mcq.id)}. ${esc(h.mcq.text)}`, esc(h.mcq.why), h.mcq.kpi) : row(0, 6, 'No choice made', 'Nothing was selected, so nothing changed.')}
+  ${h.slider ? row(h.points.slider, 5, esc(withUnit(h.slider.value, h.slider.unit)), esc(h.slider.why), h.slider.kpi) : row(0, 5, 'Slider not set', 'Nobody set this, so nothing changed.')}
+  ${row(h.points.blank, 3, h.blank.given === null ? 'No calculation entered' : `${esc(withUnit(h.blank.given, h.blank.unit))}, ${h.blank.right ? 'correct' : 'not correct'}`, `The answer is ${esc(withUnit(h.blank.answer, h.blank.unit))}. ${esc(h.blank.working)}`)}
+  <div class="go">${last ? '<div><h3>The quarter is over</h3><p>See your final score and where the business ended up.</p></div>' : `<div><h3>${h.next.version === 'strong' ? 'Next, build on success' : 'Next, a recovery round'}</h3><p>${st.open ? `${h.next.week ? esc(h.next.week) + '. ' : ''}The ${minutes(h.next.seconds)} start when you press the button.` : 'The ProdX team has paused the simulation. You can carry on when it opens again.'}</p></div>`}
+  <button class="btn pri" id="btnNext"${st.open ? '' : ' disabled'}>${last ? 'See the final report' : 'Start round ' + (r.hist.length + 1)}</button></div>`;
 }
 
-/* ---------- result ---------- */
-function gradeOf(t) { return [...(pack.grades || [])].sort((a, b) => b.min - a.min).find(g => t >= g.min) || { label: 'Final score', tone: 'info' }; }
-function finalView() {
-  const r = run(), R = r.result, s = O.settings(pack), g = gradeOf(R.total), C = 2 * Math.PI * 52, hit = pack.kpis.filter(k => O.meets(k, r.vals[k.id])).length;
-  const tone = /^(good|info|warn|bad)$/.test(g.tone) ? g.tone : 'info';
-  const bar = (l, v, m) => `<div><div class="bt">${l}<b>${one(v)} / ${m}</b></div><div class="tr"><i style="width:${v / m * 100}%"></i></div></div>`;
-  $('#stage').innerHTML = `<div class="fin"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--red)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - R.total / 100)}"/></svg><div class="rc"><b>${one(R.total)}</b><span>out of 100</span></div></div>
-   <div><div class="small">${esc(team.name)}, final result</div><h2 class="grade ${tone}" tabindex="-1">${esc(g.label)}</h2>
-   <p style="margin:6px 0 0">${hit} of ${pack.kpis.length} KPIs reached their target. Total time ${mmss(R.timeMs)}.</p>
-   <div class="brk">${bar('Decisions', R.decision, s.decision)}${bar(`Business Health (${one(R.health)} of 100)`, R.healthPoints, s.health)}</div></div></div>
-  <h3 class="h3s">The five decisions</h3><div class="path">${r.hist.map((h, i) => `<div class="pr"><span class="pn">R${i + 1}</span><div><div class="pq">${esc(h.week)}. ${esc(h.title)}${h.version ? (h.version === 'strong' ? ' (building on success)' : ' (recovery)') : ''}</div><div class="pc">${h.mcq ? esc(h.mcq.text) : 'No choice made'}</div><div class="pq">Slider: ${h.slider ? esc(h.slider.value) : 'not set'}. Calculation: ${h.blank.right ? 'correct' : 'not correct'}. Time: ${mmss(h.timeMs)}</div></div><div class="pp">${h.total}<small>of 14</small></div></div>`).join('')}</div>
-  <h3 class="h3s">Where the business ended up</h3>
-  <table class="stack"><thead><tr><th>KPI</th><th class="num">Start</th><th class="num">Final</th><th class="num">Target</th><th>Result</th></tr></thead><tbody>
-  ${pack.kpis.map(k => { const f = r.vals[k.id], ok = O.meets(k, f); return `<tr><td>${esc(k.label)}</td><td class="num">${esc(fmt(k, k.baseline))}</td><td class="num"><b>${esc(fmt(k, f))}</b></td><td class="num">${esc(goal(k))}</td><td class="${ok ? 'good' : 'bad'}">${ok ? '✓ Reached' : '✕ Missed'}</td></tr>`; }).join('')}</tbody></table>
-  <div class="factions"><button class="btn pri" id="btnHome">Choose another team</button></div>`;
+/* ---------- final report ---------- */
+const boardRows = (rows, big) => rows.map(r => `<div class="lbr${r.you ? ' you' : ''}"><span class="rk">${r.rank}</span><div class="nm">${esc(r.name)}${r.you ? ' (you)' : ''}<small>Decisions ${one(r.decision)} of 70, Business Health ${one(r.health)}, time ${mmss(r.timeMs)}</small></div><span class="sc">${one(r.total)}</span></div>`).join('');
+function final() {
+  const r = st.run, R = r.result, s = me.scoring, hit = me.kpis.filter(k => O.meets(k, r.vals[k.id])).length;
+  return `<div class="final"><div class="sum"><div class="big" aria-hidden="true">${one(R.total)}</div><div><p class="small">${esc(me.team.name)}, out of 100</p><h2 tabindex="-1"><span class="sr">${one(R.total)} out of 100. </span>${esc(r.grade ? r.grade.label : 'Final report')}</h2>
+  <p style="margin-top:8px">${one(R.decision)} of ${s.decision} for decisions and ${one(R.healthPoints)} of ${s.health} for Business Health. ${hit} of ${me.kpis.length} KPIs met their target. Total time ${mmss(R.timeMs)}.</p></div></div>
+  <div class="wv" aria-hidden="true"><div class="wave">${r.hist.map((h, i) => bars(18, i * 18, loud(healthOf(h.after)))).join('')}</div></div>
+  <p class="small">The company's voice over the quarter. Business Health went from ${s.base} to ${one(R.health)}.</p>
+  <div class="act"><button class="btn" id="btnPrint">Save or print this report</button>${me.role === 'test' ? '<button class="btn pri" id="btnReplay2">Replay</button>' : ''}</div>
+  ${st.board ? `<h3>Leaderboard</h3>${boardRows(st.board)}` : me.role === 'team' ? '<h3>Leaderboard</h3><p>It appears here once the ProdX team announces the result.</p>' : ''}
+  <h3>Your five decisions</h3><ol class="five">${r.hist.map((h, i) => `<li><b>Round ${i + 1}. ${esc(h.title)}</b><b class="p">${h.total}<span class="small"> of 14</span></b><span>${h.mcq ? esc(h.mcq.text) : 'No choice made'}</span><span class="small">Slider: ${h.slider ? esc(withUnit(h.slider.value, h.slider.unit)) : 'not set'}. Calculation: ${h.blank.right ? 'correct' : 'not correct'}. Time: ${mmss(h.timeMs)}${h.version ? '. ' + (h.version === 'strong' ? 'Built on success' : 'Recovery round') : ''}.</span></li>`).join('')}</ol>
+  <h3>Where the business ended up</h3><table class="stack"><thead><tr><th>KPI</th><th class="num">Start</th><th class="num">Final</th><th class="num">Target</th><th>Result</th></tr></thead><tbody>${me.kpis.map(k => { const v = r.vals[k.id], ok = O.meets(k, v); return `<tr><td>${esc(k.label)}</td><td class="num" data-h="Start">${esc(fmt(k, k.baseline))}</td><td class="num" data-h="Final"><b>${esc(fmt(k, v))}</b></td><td class="num" data-h="Target">${esc(goal(k))}</td><td class="${ok ? 'good' : 'bad'}">${ok ? 'Met' : 'Missed'}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 
 /* ---------- clock ---------- */
-let said = null;
+let said = '';
 function tick() {
-  if (!pack || !live()) return;
-  const r = run(), left = r.deadline - Date.now(), el = $('#timer');
-  if (left <= 0) { el.hidden = true; return lock(true); }
-  el.hidden = false; $('#timerV').textContent = mmss(left);
-  el.classList.toggle('hot', left <= 30000);
-  const s = Math.ceil(left / 1000), mark = [60, 30, 10].find(m => s === m);
-  if (mark && said !== r.rid + mark) { said = r.rid + mark; $('#timerSay').textContent = mark + ' seconds left'; }
+  if (!live() || !$('#ckv')) return;
+  const left = st.run.round.deadline - now();
+  if (left <= 0) { $('#ckv').textContent = '0:00'; return void lock(true); }
+  $('#ckv').textContent = mmss(left); $('#ck').classList.toggle('hot', left <= 30000);
+  const s = Math.ceil(left / 1000), id = st.run.round.n + ':' + s;
+  if ([60, 30, 10].includes(s) && said !== id) { said = id; $('#say').textContent = s + ' seconds left'; }
 }
-setInterval(tick, 200);
-document.addEventListener('visibilitychange', tick);
+setInterval(() => { tick(); $$('[data-until]').forEach(e => { e.textContent = mmss(e.dataset.until - now()); }); }, 200);
 
-/* ---------- leaderboard ---------- */
-function rows() { return O.rank(doneRuns().map(t => ({ team: t, run: runs[t.id], ...runs[t.id].result }))); }
-function board() {
-  const n = doneRuns().length, m = pack.teams.length;
-  $('#lbNote').textContent = `${n} of ${m} team${m > 1 ? 's have' : ' has'} finished. Scores are saved in this browser only.`;
-  $('#btnReveal').textContent = revealed ? 'Hide leaderboard' : 'Reveal leaderboard'; $('#btnReveal').disabled = !n && !revealed; $('#btnCSV').disabled = !n;
-  disarm($('#btnClear'), 'Clear all scores');
-  $('#lbList').innerHTML = !revealed ? `<div class="lbh"><b>The leaderboard is hidden</b><span>Reveal it when you are ready to announce the ranking.</span></div>`
-    : rows().map(r => `<div class="lbr"><span class="rk">${r.rank}</span><div class="nm">${esc(r.team.name)}<small>Decisions ${one(r.decision)}, health ${one(r.health)}, time ${mmss(r.timeMs)}</small></div><span class="sc">${one(r.total)}</span><div class="tr"><i style="width:${r.total}%"></i></div></div>`).join('') || '<p class="small">No team has finished yet.</p>';
+/* ---------- organisers ---------- */
+async function adminLoad(action = 'overview', body) {
+  clearTimeout(pollT);
+  try { st = await api(action, body); drawAdmin(); }
+  catch (e) { if (!token) return; if (action === 'pack') { packErr = e; drawAdmin(); } else toast(e.message); if (!st) throw e; }
+  pollT = setTimeout(function again() { if (!token || me?.role !== 'admin') return; if (armed || document.hidden || $('#podium').open) pollT = setTimeout(again, 1000); else adminLoad(); }, 4000);
+}
+const ago = t => { const s = Math.round((now() - t) / 1000); return s < 45 ? 'here now' : s < 3600 ? `seen ${Math.max(1, Math.round(s / 60))} min ago` : `seen ${Math.round(s / 3600)} h ago`; };
+const arm = (id, label, sure, cls = '') => `<button class="btn sm ${cls}${armed === id ? ' armed' : ''}" data-arm="${esc(id)}">${armed === id ? sure : label}</button>`;
+function drawAdmin() {
+  const s = st, T = s.teams, done = T.filter(t => t.result).length, playing = T.filter(t => t.step && !t.result).length, y = scrollY, x = $('.roster')?.scrollLeft || 0;
+  document.title = 'Organiser desk, Product Odyssey';
+  const state = t => t.result ? 'Finished' : !t.step ? 'Not started' : t.step === 'round' ? `Round ${t.played + 1}, <span class="tn" data-until="${t.deadline}">${mmss(t.deadline - now())}</span> left` : `Between rounds ${t.played} and ${t.played + 1}`;
+  $('#app').innerHTML = `<header class="top"><img src="assets/logo.png" alt="prodX"><span class="who">Organiser desk</span><button id="btnTheme">${dark() ? 'Light' : 'Dark'} mode</button><button id="btnOut">Sign out</button></header>
+  <main class="desk"><div class="ctl"><div><h2>${!T.length ? 'Load the simulations to begin' : s.open ? 'The event is open' : 'The event is closed'}</h2><p>${T.length ? `${done} of ${T.length} teams finished, ${playing} playing. ${s.open ? 'Teams can start and carry on.' : 'Teams can sign in and read the case, but cannot start a round.'}` : 'Choose the JSON file below.'}</p></div>
+  ${T.length ? `<div class="rowx">${s.open ? arm('close', 'Close the event', 'Yes, close it') : '<button class="btn sm pri" data-do="open">Open the event</button>'}<button class="btn sm" data-do="show"${s.board.length ? '' : ' disabled'}>Show leaderboard</button>${s.revealed ? '<button class="btn sm" data-do="hide">Hide it from teams</button>' : arm('reveal', 'Reveal it to teams', 'Yes, reveal it')}<button class="btn sm" data-do="csv"${T.some(t => t.played) ? '' : ' disabled'}>Export CSV</button></div>` : ''}</div>
+  ${once ? `<div class="once"><h3>${once.length > 1 ? 'New logins' : 'New login for ' + esc(once[0].name)}</h3><p>Copy ${once.length > 1 ? 'these' : 'this'} now. Passwords are not shown again.</p><ul>${once.map(c => `<li>${once.length > 1 ? esc(c.name) + ': ' : ''}user ID <code>${esc(c.user)}</code>, password <code>${esc(c.password)}</code></li>`).join('')}</ul><button class="btn sm" data-do="seen">I have copied ${once.length > 1 ? 'them' : 'it'}</button></div>` : ''}
+  ${T.length ? `<div class="roster"><table><thead><tr><th>Team</th><th>Status</th><th class="num">Decision points</th><th class="num">Business Health</th><th class="num">Final score</th><th></th></tr></thead><tbody>${T.map(t => `<tr><td><b>${esc(t.name)}</b><div class="small"><span class="dot${t.seen && now() - t.seen < 45e3 ? ' on' : ''}"></span>${esc(t.user || 'no login')}, ${t.seen ? ago(t.seen) : 'not signed in yet'}</div></td><td class="st">${state(t)}</td><td class="num">${t.step ? `${t.points} of ${t.played * 14}` : ''}</td><td class="num">${t.step ? one(t.health) : ''}</td><td class="num"><b>${t.result ? one(t.result.total) : ''}</b></td><td><div class="rowx" style="justify-content:flex-end">${arm('password:' + t.id, 'New password', 'Replace password?')}${t.step ? arm('reset:' + t.id, 'Reset attempt', 'Erase this attempt?') : ''}</div></td></tr>`).join('')}</tbody></table></div>` : ''}
+  <div class="more"><div><h3>Load simulations</h3><p>One JSON file holds the case, the KPIs and every team. It is checked before it replaces the current one. New teams get a login automatically.</p><label class="btn sm" style="display:inline-block">Choose a JSON file<input type="file" id="file" accept=".json,application/json" class="sr"></label>
+  ${packErr ? `<div role="alert"><p class="err" style="color:var(--bad)">${esc(packErr.message)}</p>${packErr.details ? `<ul class="errs">${packErr.details.map(d => `<li><b>${esc(d.where)}</b>: ${esc(d.msg)}</li>`).join('')}</ul>` : ''}</div>` : ''}</div>
+  ${T.some(t => t.step) ? `<div><h3>Clear everything</h3><p>Erases every team's attempt and hides the leaderboard. Export the CSV first if you need the scores.</p>${arm('resetAll', 'Reset all attempts', 'Erase every attempt?')}</div>` : ''}</div></main>`;
+  scrollTo(0, y); if ($('.roster')) $('.roster').scrollLeft = x; if (armed) $(`[data-arm="${CSS.escape(armed)}"]`)?.focus({ preventScroll: true });
+}
+let armT = 0;
+async function confirmArm(id) {
+  clearTimeout(armT);
+  if (armed !== id) { armed = id; drawAdmin(); armT = setTimeout(() => { armed = null; if (me?.role === 'admin') drawAdmin(); }, 6000); return; }
+  armed = null; const [what, team] = id.split(/:(.*)/s);
+  if (what === 'password') { try { const r = await api('password', { team }); once = [{ ...r, name: st.teams.find(t => t.id === team).name }]; await adminLoad(); scrollTo(0, 0); } catch (e) { toast(e.message); drawAdmin(); } return; }
+  return adminLoad(what === 'close' ? 'open' : what, { team, value: what === 'reveal' });
+}
+function podium() {
+  $('#podium').innerHTML = `<div class="dh"><h2 tabindex="-1">Leaderboard</h2><button class="btn sm" data-close>Close</button></div>${boardRows(st.board)}`; $('#podium').showModal();
 }
 function csv() {
-  const n = O.settings(pack).rounds, per = Array.from({ length: n }, (_, i) => i + 1);
-  const head = ['Rank', 'Team', 'Total score', 'Decision points', 'Health points', 'Business Health Score', 'Total time (sec)', ...per.flatMap(i => [`R${i} version`, `R${i} points`, `R${i} choice`, `R${i} slider`, `R${i} calculation`, `R${i} time (sec)`]), ...pack.kpis.map(k => 'Final ' + k.label), 'Finished at'];
-  const body = rows().map(r => [r.rank, r.team.name, r.total, r.decision, r.healthPoints, r.health, Math.round(r.timeMs / 1000),
-    ...per.flatMap(i => { const h = r.run.hist[i - 1]; return h ? [h.version || 'start', h.total, h.mcq ? h.mcq.id : 'none', h.slider ? h.slider.value : 'not set', (h.blank.given ?? 'empty') + (h.blank.right ? ' (correct)' : ' (wrong)'), Math.round(h.timeMs / 1000)] : ['', '', '', '', '', '']; }),
-    ...pack.kpis.map(k => r.run.vals[k.id]), r.run.result.at]);
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([O.toCSV([head, ...body])], { type: 'text/csv;charset=utf-8' })); a.download = 'product_odyssey_leaderboard.csv';
+  const n = st.scoring.rounds, per = Array.from({ length: n }, (_, i) => i), rk = Object.fromEntries(st.board.map(b => [b.id, b.rank]));
+  const head = ['Rank', 'Team', 'Status', 'Total score', 'Decision points', 'Health points', 'Business Health', 'Total time (sec)', ...per.flatMap(i => ['version', 'points', 'choice', 'slider', 'calculation', 'time (sec)'].map(x => `R${i + 1} ${x}`)), ...st.kpis.map(k => 'Final ' + k.label), 'Finished at'];
+  const body = [...st.teams].sort((a, b) => (rk[a.id] || 99) - (rk[b.id] || 99)).map(t => { const R = t.result || {}; return [rk[t.id] || '', t.name, t.result ? 'Finished' : t.step ? 'In progress' : 'Not started', R.total, R.decision, R.healthPoints, R.health, t.result ? Math.round(R.timeMs / 1000) : '',
+    ...per.flatMap(i => { const h = t.hist[i]; return h ? [h.version || 'start', h.total, h.mcq ? h.mcq.id : 'none', h.slider ? withUnit(h.slider.value, h.slider.unit) : 'not set', (h.blank.given ?? 'empty') + (h.blank.right ? ' (correct)' : ' (wrong)'), Math.round(h.timeMs / 1000)] : ['', '', '', '', '', '']; }), ...st.kpis.map(k => (t.vals ? t.vals[k.id] : '')), R.at]; });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([O.toCSV([head, ...body])], { type: 'text/csv;charset=utf-8' })); a.download = 'product_odyssey_results.csv';
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 /* ---------- small helpers ---------- */
-function disarm(b, text) { b.dataset.arm = ''; b.textContent = text; b.classList.remove('armed'); }
-function armed(b, text) { if (b.dataset.arm) return true; b.dataset.arm = '1'; b.textContent = text; b.classList.add('armed'); return false; }
 let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 6000); }
-const msg = (c, h) => { $('#loadMsg').innerHTML = `<div class="msg ${c}" role="${c === 'err' ? 'alert' : 'status'}">${h}</div>`; };
-
-/* ---------- pack loading ---------- */
-function usePack(p) {
-  pack = p; team = null; revealed = false; runs = store.get(runsKey()) || {};
-  /* drop unfinished runs whose rounds no longer exist in this pack */
-  Object.entries(runs).forEach(([id, r]) => {
-    const t = p.teams.find(x => x.id === id), has = i => t.rounds.some(q => q.id === i);
-    if (!t) return;
-    const last = r.hist?.[r.hist.length - 1];
-    if (!Array.isArray(r.hist) || !r.vals || p.kpis.some(k => typeof r.vals[k.id] !== 'number') || (r.step === 'round' && !has(r.rid)) || (r.step === 'reveal' && last?.next && !has(last.next.id))) delete runs[id];
-  });
-  $('#packName').textContent = [p.title, p.event].filter(Boolean).join(', ');
-  document.title = p.title;
-  renderCase();
-  const at = store.get(atKey()); team = p.teams.find(t => t.id === at) || null;
-  draw(true); tick();
-}
-function tryLoad(text) {
-  if (live()) return msg('err', 'A round is being played. Lock it in before loading another pack.');
-  const { pack: p, error } = O.parse(text);
-  if (error) return msg('err', esc(error));
-  const { errors, warnings } = O.validate(p), li = a => `<ul>${a.slice(0, 30).map(e => `<li><b>${esc(e.where)}</b>: ${esc(e.msg)}</li>`).join('')}</ul>${a.length > 30 ? `<p>And ${a.length - 30} more.</p>` : ''}`;
-  if (errors.length) return msg('err', `<b>Not loaded. ${errors.length} problem${errors.length > 1 ? 's' : ''} to fix:</b>${li(errors)}`);
-  const kept = store.set(PACK_KEY, p);
-  usePack(p); if (team && !run()) pickTeam('');
-  msg(kept ? 'ok' : 'err', `Loaded ${esc(p.title)} with ${p.teams.length} team${p.teams.length > 1 ? 's' : ''}.${kept ? '' : ' This browser could not save it, so load it again after a refresh.'}${warnings.length ? li(warnings) : ''}`);
-  $('#paste').value = '';
-  if (kept && !warnings.length) setTimeout(() => $('#dlgLoad').close(), 1200);
-}
-async function loadDefault() {
-  const r = await fetch(DEFAULT_PACK, { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
-  const { pack: p, error } = O.parse(await r.text()); if (error) throw new Error(error);
-  const { errors } = O.validate(p); if (errors.length) throw new Error(errors[0].where + ': ' + errors[0].msg);
-  return p;
-}
-const openLoad = () => { $('#loadMsg').innerHTML = ''; $('#dlgLoad').showModal(); };
-
-/* ---------- view and theme ---------- */
-function setView(v) { view = v; store.set('prodx-view', v); $('#desk').className = 'desk v-' + v; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v)); }
-function setTheme(th, keep) { document.documentElement.dataset.mode = th; if (keep) store.set('prodx-theme', th); const b = $('#btnTheme'), d = th === 'dark'; b.textContent = d ? '☀ Light' : '☾ Dark'; b.setAttribute('aria-label', 'Switch to ' + (d ? 'light' : 'dark') + ' theme'); }
+const dark = () => document.documentElement.dataset.mode === 'dark';
+function theme(m) { document.documentElement.dataset.mode = m; if ($('#btnTheme')) $('#btnTheme').textContent = (dark() ? 'Light' : 'Dark') + ' mode'; }
+const replay = async () => { tab = 'briefing'; await act('replay'); };
 
 /* ---------- events ---------- */
+document.addEventListener('submit', e => { if (e.target.id === 'login') { e.preventDefault(); signIn(); } });
 document.addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t || t.disabled) return;
-  const d = t.dataset;
-  if (d.view) return setView(d.view);
+  if (e.target.tagName === 'DIALOG') return e.target.close();
+  const t = e.target.closest('button'); if (!t || t.disabled) return; const d = t.dataset;
   if (d.close !== undefined) return t.closest('dialog').close();
-  if (t.id === 'btnTheme') return setTheme(document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark', true);
-  if (t.id === 'btnLoad' || t.id === 'btnLoad2') return openLoad();
-  if (t.id === 'btnPaste') return tryLoad($('#paste').value);
-  if (t.id === 'btnSample') {
-    if (live()) return msg('err', 'A round is being played. Lock it in before loading another pack.');
-    return void loadDefault().then(p => { store.del(PACK_KEY); usePack(p); msg('ok', 'The built-in practice pack is back.'); }, x => msg('err', 'Could not load the practice pack. ' + esc(x.message)));
-  }
-  if (t.id === 'btnFull') { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); } catch (x) {} return; }
-  if (!pack) return;
-  if (d.team) return pickTeam(d.team);
-  if (d.sec !== undefined) { const s = $('#csec' + d.sec), b = $('#caseBody'), how = calm() ? 'auto' : 'smooth'; if (b.scrollHeight > b.clientHeight + 4) b.scrollTo({ top: s.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 56, behavior: how }); else s.scrollIntoView({ behavior: how }); return; }
+  if (d.tab) { tab = d.tab; return draw(true); }
+  if (d.sec !== undefined) return t.closest('.doc').querySelector(`[data-csec="${d.sec}"]`).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   if (d.opt) return choose(d.opt);
-  if (d.step) { const i = $('#sliI'); if (!live()) return; d.step > 0 ? i.stepUp() : i.stepDown(); return setSlider(); }
+  if (d.step) { const i = $('#si'); if (!live()) return; if (ans.slider !== null) d.step > 0 ? i.stepUp() : i.stepDown(); return setSlider(); }
+  if (d.arm) return void confirmArm(d.arm);
+  if (d.do) switch (d.do) { case 'open': return void adminLoad('open', { value: true }); case 'hide': return void adminLoad('reveal', { value: false }); case 'show': return podium(); case 'csv': return csv(); case 'seen': once = null; return drawAdmin(); }
   switch (t.id) {
-    case 'btnStart': return start();
-    case 'btnLock': return lock(false);
-    case 'btnNext': return next();
-    case 'btnHome': return pickTeam('');
+    case 'peek': { const p = $('#pass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; t.textContent = on ? 'Hide' : 'Show'; t.setAttribute('aria-pressed', on); return p.focus(); }
+    case 'btnTheme': theme(dark() ? 'light' : 'dark'); return keep.set('odyssey-theme', document.documentElement.dataset.mode);
+    case 'btnOut': api('logout').catch(() => {}); return signOut('');
+    case 'btnStart': return void act('start'); case 'btnNext': return void act('next', { n: st.run.hist.length }); case 'btnLock': return void lock(false);
+    case 'btnReplay': case 'btnReplay2': return void replay(); case 'btnPrint': return print();
+    case 'btnCase': $('#drawer').innerHTML = `<div class="dh"><h3>Case file</h3><button class="btn sm" data-close>Close</button></div>${caseHTML()}`; return $('#drawer').showModal();
     case 'sign': { const b = $('#blk'); return setBlank(b.value.startsWith('-') ? b.value.slice(1) : '-' + b.value); }
-    case 'btnReset': if (!armed(t, `Erase ${team.name}'s run?`)) return; delete runs[team.id]; save(); return draw(true);
-    case 'btnBoard': board(); return $('#dlgBoard').showModal();
-    case 'btnReveal': revealed = !revealed; board(); fillTeams(); if (!team) home(); return;
-    case 'btnCSV': return csv();
-    case 'btnClear': if (live()) { $('#lbNote').textContent = 'A round is being played. Lock it in first.'; return; } if (!armed(t, 'Erase every score?')) return; runs = {}; save(); revealed = false; board(); return draw(true);
   }
 });
-document.addEventListener('input', e => {
-  if (!live()) return;
-  if (e.target.id === 'sliI') setSlider(); else if (e.target.id === 'blk') setBlank(e.target.value);
+document.addEventListener('change', e => {
+  if (e.target.id === 'as') { as = e.target.value; keep.set('odyssey-as', as); tab = 'briefing'; api('state', { full: true }).then(r => { take(r); draw(true); }, x => toast(x.message)); }
+  if (e.target.id === 'file' && e.target.files[0]) e.target.files[0].text().then(text => { packErr = null; return adminLoad('pack', { text }).then(() => { if (!packErr && st.created) { once = st.created.length ? st.created : null; drawAdmin(); toast(`Loaded ${st.teams.length} teams.`); } }); });
 });
-/* a click or Enter on the slider accepts the value it already shows */
-document.addEventListener('pointerup', e => { if (e.target.id === 'sliI') setSlider(); });
+document.addEventListener('input', e => { if (e.target.id === 'si') setSlider(); else if (e.target.id === 'blk') setBlank(e.target.value); });
+document.addEventListener('pointerup', e => { if (e.target.id === 'si') setSlider(); });   // a tap accepts the value already shown
 document.addEventListener('keydown', e => {
-  if (!pack || !live() || $('dialog[open]')) return;
-  const id = e.target.id;
-  if (id === 'sliI') { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSlider(); } return; }
+  if (!live() || $('dialog[open]')) return; const id = e.target.id;
+  if (id === 'si') { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSlider(); } return; }
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-  const o = O.input(roundById(run().rid), 'mcq').options, k = e.key.toUpperCase();
+  const o = st.run.round.mcq.options, k = e.key.toUpperCase();
   if (o.some(x => x.id === k)) return choose(k, true);
   if (e.target.dataset?.opt && /^Arrow/.test(e.key)) { e.preventDefault(); const i = o.findIndex(x => x.id === e.target.dataset.opt), n = o.length; choose(o[(i + (/Down|Right/.test(e.key) ? 1 : n - 1)) % n].id, true); }
 });
-$('#teamSel').addEventListener('change', e => pickTeam(e.target.value));
-const readFile = f => { if (f) f.text().then(tryLoad, () => msg('err', 'That file could not be read.')); };
-$('#file').addEventListener('change', e => { readFile(e.target.files[0]); e.target.value = ''; });
-const drop = $('#drop');
-['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
-['dragover', 'drop'].forEach(n => addEventListener(n, e => e.preventDefault()));
-document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st && me?.role !== 'admin') { tick(); if (!busy && !dirty) api('state').then(r => { const o = phase(st); take(r); if (phase(st) !== o) draw(true); }, () => {}); } });
 const tip = $('#tip');
 document.addEventListener('pointermove', e => {
-  const t = e.target.closest?.('[data-tip]'); if (!t) { tip.style.opacity = 0; return; }
-  tip.textContent = t.dataset.tip; tip.style.opacity = 1; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14)) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+  const t = e.pointerType === 'mouse' && e.target.closest?.('[data-tip]'); if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.dataset.tip; tip.style.opacity = 1; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14)) + 'px'; tip.style.top = Math.min(innerHeight - tip.offsetHeight - 8, e.clientY + 16) + 'px';
 });
 
 /* ---------- start ---------- */
-['prodx-pack', 'prodx-lb:nukkad-round2'].forEach(store.del);   /* the old case, saved by the earlier version */
-setTheme(store.get('prodx-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-setView(view);
-const saved = store.get(PACK_KEY);
-if (saved && !O.validate(saved).errors.length) usePack(saved);
-else {
-  try { usePack(await loadDefault()); } catch (x) {
-    $('#packName').textContent = 'No question pack loaded'; $('#caseBody').innerHTML = '<p class="small">The case appears here once a question pack is loaded.</p>';
-    $('#stage').innerHTML = '<div class="empty"><h2>Load a question pack</h2><p>Choose the JSON file for your event to begin.</p><button class="btn pri" id="btnLoad2">Load question pack</button></div>';
-  }
-}
+theme(keep.get('odyssey-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+if (!token) gate(); else (async function resume() {
+  try { await enter(); } catch (e) { if (token) { $('#app').innerHTML = `<p class="boot">${esc(e.message)} Trying again…</p>`; setTimeout(resume, 2500); } }
+})();
 })();

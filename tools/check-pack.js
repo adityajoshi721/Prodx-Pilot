@@ -3,7 +3,8 @@
    Plays every path of every team: 4 options x every slider band x blank right/wrong, over 5 rounds. */
 const fs = require('fs'), path = require('path');
 const O = require(path.join(__dirname, '..', 'assets', 'engine.js'));
-const file = process.argv[2] || path.join(__dirname, '..', 'packs', 'vaktaa_pack.json');
+const file = process.argv[2];
+if (!file) { console.error('Give the path of the JSON file to check.'); process.exit(1); }
 const { pack, error } = O.parse(fs.readFileSync(file, 'utf8'));
 if (error) { console.error(error); process.exit(1); }
 const v = O.validate(pack);

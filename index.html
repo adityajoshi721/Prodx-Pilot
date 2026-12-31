@@ -2,85 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b5041a">
 <title>Product Odyssey</title>
-<meta name="description" content="Product Odyssey by ProdX, IIM Raipur: a five-round product strategy simulation built from each team's own proposal.">
+<meta name="description" content="Product Odyssey by ProdX, IIM Raipur. Five timed decisions, built from each team's own proposal.">
 <link rel="icon" href="assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
-<header class="top">
-  <div class="row">
-    <div class="brandmark">
-      <img src="assets/logo.png" alt="prodx, The Product Management Club">
-      <div><h1>PRODUCT ODYSSEY</h1><small id="packName">Loading…</small></div>
-    </div>
-    <div class="tools">
-      <div class="seg" role="group" aria-label="Layout">
-        <button data-view="case" aria-pressed="false">Case</button>
-        <button data-view="split" aria-pressed="true" class="wideonly">Split</button>
-        <button data-view="arena" aria-pressed="false">Simulation</button>
-      </div>
-      <button class="tbtn" id="btnBoard">Leaderboard</button>
-      <button class="tbtn solid" id="btnLoad">Load question pack</button>
-      <button class="tbtn" id="btnTheme" aria-label="Switch to dark theme">☾ Dark</button>
-      <button class="tbtn" id="btnFull" aria-label="Full screen" title="Full screen">⛶</button>
-    </div>
-  </div>
-</header>
-<svg class="torn" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 0H1200V6L1180 10 1160 5 1138 12 1110 4 1090 9 1066 3 1040 11 1012 6 990 13 962 5 940 9 915 2 890 10 862 6 840 12 812 4 790 8 764 3 740 11 712 5 690 9 664 2 640 12 612 6 590 10 562 3 540 9 512 5 490 13 462 4 440 8 414 3 390 11 362 6 340 10 312 2 290 9 262 5 240 12 212 4 190 8 164 3 140 11 112 6 90 10 62 3 40 9 18 4 0 8Z"/></svg>
-<main class="desk v-split" id="desk">
-<section class="win" id="caseWin" aria-label="Case file">
-  <div class="wbar"><span class="pip"></span><b>Case file</b><span id="caseCo"></span></div>
-  <div class="wbody" id="caseBody"></div>
-</section>
-<section class="win" id="arenaWin" aria-label="Simulation">
-  <div class="abar">
-    <label for="teamSel">Team</label>
-    <select id="teamSel" class="sel"><option>Loading…</option></select>
-    <button class="btn" id="btnReset" hidden>Reset team</button>
-    <span class="small" id="arenaSub"></span>
-    <div class="steps" id="steps"></div>
-  </div>
-  <div class="stick">
-    <div class="timer" id="timer" hidden><span>Time left</span><b id="timerV">0:00</b></div>
-    <div class="kbar" id="kbar" aria-label="KPIs" hidden></div>
-  </div>
-  <div class="wbody" id="stage"></div>
-</section>
-</main>
-
-<dialog id="dlgLoad" aria-label="Load question pack">
-  <div class="dh"><h3>Load question pack</h3><button data-close aria-label="Close">×</button></div>
-  <div class="db">
-    <p class="small" style="margin:0">One JSON file holds the case, the KPIs and every team's simulation. It is checked before it loads. Loading a new pack replaces the current one.</p>
-    <label class="drop" id="drop"><input type="file" id="file" accept=".json,application/json"><b>Choose a .json file</b> or drop it here</label>
-    <textarea id="paste" placeholder="Or paste the JSON here" aria-label="Paste JSON"></textarea>
-    <div class="brow">
-      <button class="btn pri" id="btnPaste">Load pasted JSON</button>
-      <button class="btn" id="btnSample">Go back to the practice pack</button>
-    </div>
-    <div id="loadMsg"></div>
-  </div>
-</dialog>
-
-<dialog id="dlgBoard" aria-label="Leaderboard">
-  <div class="dh"><h3>Leaderboard</h3><button data-close aria-label="Close">×</button></div>
-  <div class="db">
-    <div class="lb" id="lbList"></div>
-    <div class="brow"><button class="btn pri" id="btnReveal">Reveal leaderboard</button><button class="btn" id="btnCSV">Export CSV</button><button class="btn" id="btnClear">Clear all scores</button></div>
-    <span class="small" id="lbNote"></span>
-  </div>
-</dialog>
-
+<div id="app"><p class="boot">Opening Product Odyssey…</p></div>
+<dialog id="drawer" class="drawer" aria-label="Case file"></dialog>
+<dialog id="podium" class="podium" aria-label="Leaderboard"></dialog>
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="sr" id="timerSay" aria-live="assertive"></div>
-<noscript><p style="padding:20px">This site needs JavaScript.</p></noscript>
-<script src="assets/engine.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<div class="sr" id="say" aria-live="assertive"></div>
+<noscript><p class="boot">This site needs JavaScript. Turn it on, then reload.</p></noscript>
+<script src="assets/config.js?v=3"></script>
+<script src="assets/engine.js?v=3"></script>
+<script src="assets/charts.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>

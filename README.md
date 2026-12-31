@@ -1,52 +1,41 @@
 # Product Odyssey
 
-The simulation website for Product Odyssey, run by ProdX at IIM Raipur. Live at https://adityajoshi721.github.io/Prodx-Pilot/
+The simulation website for Product Odyssey, run by ProdX at IIM Raipur. Each team signs in with its own login and plays five timed rounds built from its own deck.
 
-Each team's deck becomes its own five-round simulation. All content comes from one JSON file, so a new event needs no code changes.
+> **This repository is public.** Never commit the questions, answers, decks, logins or any secret key. The simulations live only in the private database.
 
-> **This repository is public.** Do not commit the JSON or the answer key for a real event. Both hold the answers. Load the JSON on the event laptop with **Load question pack** instead.
+## How it fits together
 
-## Running an event
+| Part | Where | What it does |
+|---|---|---|
+| Website | `index.html`, `assets/` on GitHub Pages | Shows what the server sends. It holds no questions or answers |
+| Game server | `server/core.js` with `assets/engine.js`, run by the Supabase function in `supabase/functions/odyssey` | Logins, questions, clocks, scoring, one attempt per team |
+| Database | `supabase/migrations` | Simulations, logins (hashed), attempts. Browsers cannot read it |
 
-1. Open the site and click **Load question pack**. Choose, drop or paste the JSON.
-2. If something is wrong, the site lists each problem and does not load the file.
-3. Pick a team, go through its deck analysis and start round 1.
-4. When all teams have finished, open **Leaderboard**, then **Reveal leaderboard** or **Export CSV**.
+`assets/config.js` holds the server's public address.
 
-The file, progress and scores are saved in that browser only, so run every team on the same laptop and browser. A refresh keeps the answers, and the clock keeps running. To replay a team, use **Reset team**.
+## Logins
+
+- **Team:** opens only that team's simulation. One attempt.
+- **Test:** plays any simulation, any number of times. Never appears in the results. Keep it private, because it can see every simulation.
+- **Admin:** opens the organiser desk: open or close the event, watch progress, reset an attempt, issue a new password, reveal the leaderboard, export the CSV, load a new JSON file.
 
 ## Scoring
 
 - 70 points for decisions: five rounds of 14 (choice 6, slider 5, calculation 3).
-- 30 points for the Business Health Score. It starts at 40 and reaches 100 when every KPI hits its target. It can also fall below 40.
-- 8 or more in a round leads to the "strong" version of the next round. Otherwise it is the "recovery" version.
-- Ties go to higher health, then faster total time.
+- 30 points for Business Health. It starts at 40 and reaches 100 when every KPI hits its target.
+- 8 or more in a round leads to the "strong" version of the next round, otherwise to "recovery".
+- Ties go to higher Business Health, then faster total time.
 
-## The JSON file
-
-`packs/vaktaa_pack.json` is the working example. It holds the Vaktaa case, the KPIs and one practice team, which is a sample and not a real submission.
-
-| Field | What it holds |
-|---|---|
-| `schema` | Always `prodx-teardown/v2` |
-| `id`, `title`, `event` | Scores are saved under `id`, so use a new one for each event |
-| `scoring` | `decisionWeight`, `healthWeight`, `healthAtBaseline`, `rounds` |
-| `grades` | Labels shown for each final score |
-| `kpis` | 6 to 8 KPIs: `id`, `label`, `short`, `category`, `unit`, `decimals`, `baseline`, `target`, `weight`, `basis`. Weights add up to 100. A target below the baseline means lower is better |
-| `case` | `company`, `title`, `subtitle`, `question`, `sections` |
-| `teams` | `id`, `name`, `deck`, `thesis`, `northStar`, `analysis`, `start`, `rounds` |
-
-Each round has `id`, `week`, `title`, `scenario`, `data`, `timeLimitSec`, `inputs` (one `mcq`, one `slider`, one `blank`) and `next` (`passMark`, `strong`, `recovery`, or `null` in the last round). Mark any number you assume with `"source": "assumed"` in `data`. A blank can also hold `calc`, a formula the checker uses to confirm the answer.
-
-Slider bands run from low to high. Each covers everything above the previous band up to its own `upTo`, and the last must equal the slider's `max`.
-
-Chart types for `analysis.charts`: `beforeAfter`, `funnel`, `grouped`, `targets`, `waterfall`, `allocation`, `timeline`.
-
-## Checking a file
+## Working on it
 
 ```
-node tools/check-pack.js packs/vaktaa_pack.json
-node tools/answer-key.js packs/vaktaa_pack.json key.html
+node tools/check-pack.js  path/to/pack.json          # format and fairness of every team
+node tools/answer-key.js  path/to/pack.json key.html # judges' answer key
+node tools/test-server.mjs path/to/pack.json         # rules and security tests
+node tools/dev-server.mjs path/to/pack.json          # the whole event on this computer, with fresh logins
 ```
 
-The first plays every possible path, recalculates the blanks, and reports the best, average and worst score per team. It fails if a best path is not exactly 100, or if a team's average is more than 5 points from the overall average. The second writes the judges' answer key.
+To deploy the function, put `assets/engine.js` and `server/core.js` next to `index.ts` and turn JWT checking off, because the game has its own logins.
+
+The font is Anek by Ek Type, under the SIL Open Font License (`assets/fonts/OFL.txt`).

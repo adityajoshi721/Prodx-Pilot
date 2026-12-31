@@ -1,0 +1,7 @@
+# Questions, answers, logins and decks must never reach this public repository.
+packs/
+private/
+*.pdf
+*.csv
+*_pack.json
+.env*
