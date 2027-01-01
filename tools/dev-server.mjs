@@ -2,7 +2,7 @@
 /* Local copy of the whole event, kept in memory. Usage: node tools/dev-server.mjs path/to/pack.json [port]
    Prints fresh logins each time it starts. */
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import O from '../assets/engine.js'; import { createGame, memoryStore, makeAccount, randomCode } from '../server/core.js';
+import O from '../assets/engine.js'; import { createGame, makeAccount, randomCode } from '../server/core.js'; import { memoryStore } from '../server/memory-store.js';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), [, , file, port = 8123] = process.argv;
 const store = memoryStore(), skew = { ms: 0 }, game = createGame({ O, store, now: () => Date.now() + skew.ms });
 const { created } = await game.loadPack(fs.readFileSync(file, 'utf8')), logins = created;

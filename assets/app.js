@@ -67,6 +67,12 @@ function gate(message) {
     <button class="btn pri" id="btnLogin">Sign in</button>
     <p class="small">Your team lead has the login. Capitals and hyphens in the password don't matter.</p></form></main>
   <div class="sound" aria-hidden="true"><div class="wave">${bars(96, 3, i => (.03 + .97 * Math.pow(i / 95, 2.1)) * shape(i))}</div></div></div>`;
+  knock();
+}
+/* wakes the server while people type, and says so early if it cannot be reached */
+async function knock() {
+  try { await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{"action":"ping"}', cache: 'no-store' }); if ($('#gateErr')?.dataset.net) { $('#gateErr').textContent = ''; delete $('#gateErr').dataset.net; } }
+  catch (e) { const el = $('#gateErr'); if (el && (!el.textContent || el.dataset.net)) { el.dataset.net = 1; el.textContent = 'Can’t reach the game server. Check your internet. Trying again…'; setTimeout(knock, 4000); } }
 }
 async function signIn() {
   const user = $('#user').value.trim(), password = $('#pass').value, b = $('#btnLogin'), e = $('#gateErr');

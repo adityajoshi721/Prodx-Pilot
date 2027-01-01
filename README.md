@@ -36,6 +36,10 @@ node tools/test-server.mjs path/to/pack.json         # rules and security tests
 node tools/dev-server.mjs path/to/pack.json          # the whole event on this computer, with fresh logins
 ```
 
+`supabase/live-check.ts` tests the real server and database with throwaway teams. It refuses to run unless the loaded simulations are marked `selftest`.
+
+The server address in `assets/config.js` pins the function to Mumbai, next to the database. Removing that makes every request several seconds slower for some visitors.
+
 To deploy the function, put `assets/engine.js` and `server/core.js` next to `index.ts` and turn JWT checking off, because the game has its own logins.
 
 The font is Anek by Ek Type, under the SIL Open Font License (`assets/fonts/OFL.txt`).

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Rules and security test. Usage: node tools/test-server.mjs path/to/pack.json */
 import fs from 'node:fs'; import assert from 'node:assert/strict';
-import O from '../assets/engine.js'; import { createGame, memoryStore, makeAccount } from '../server/core.js';
+import O from '../assets/engine.js'; import { createGame, makeAccount } from '../server/core.js'; import { memoryStore } from '../server/memory-store.js';
 const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 if (src.teams.length < 2) src.teams = ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta'].map(id => { const t = structuredClone(src.teams[0]); t.id = id; t.name = 'Team ' + id; t.rounds.forEach(r => { r.title += ` [${id}]`; }); return t; });
 let clock = Date.now(), n = 0; const store = memoryStore(), game = createGame({ O, store, now: () => clock });
@@ -58,6 +58,8 @@ await call({ action: 'reveal', token: A, value: true }); s = await call({ action
 await call({ action: 'start', token: X, as: src.teams[1].id }); o = await call({ action: 'overview', token: A });
 ok('test runs never touch real results', o.board.length === src.teams.length - 1); await call({ action: 'replay', token: X, as: src.teams[1].id }); ok('test login can replay', (await call({ action: 'start', token: X, as: src.teams[1].id })).run.hist.length === 0);
 await call({ action: 'open', token: A, value: false }); const changed = structuredClone(src); changed.teams[1].rounds[0].title = 'x';
+const flip = v => Array.isArray(v) ? v.map(flip) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, flip(x)])) : v;
+await store.setPack(flip(await store.getPack())); await store.setSettings({ packVersion: 'reordered' });   // the real database returns fields in its own order
 ok('a file cannot change simulations already played', (await call({ action: 'pack', token: A, text: JSON.stringify(changed) })).error.code === 'played');
 const more = structuredClone(src); more.teams.push({ ...structuredClone(src.teams[0]), id: 'late', name: 'Late team' });
 const added = await call({ action: 'pack', token: A, text: JSON.stringify(more) }); ok('a late team can be added with its own login', added.created.length === 1 && added.board.length === src.teams.length - 1);
