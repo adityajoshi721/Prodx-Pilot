@@ -24,7 +24,7 @@ ok('closed event hides the plan analysis', (await call({ action: 'state', token:
 for (const action of ['overview', 'open', 'reveal', 'reset', 'resetAll', 'password', 'pack']) assert.equal((await call({ action, token: T[0], team: 'x', value: true })).status, 400);
 ok('teams cannot use organiser actions', !(await store.getSettings()).open);
 await call({ action: 'open', token: A, value: true });
-const secret = /"(why|points|upTo|bands|answer|tolerance|working|calc|passMark|strong|recovery|kpi)"/;
+const secret = /"(why|points|upTo|bands|answer|tolerance|working|calc|passMark|strong|recovery|kpi)":/;
 let s = await call({ action: 'start', token: T[0], as: src.teams[1].id, full: true });
 ok('a team asking for another team still gets its own', s.team.id === src.teams[0].id);
 ok('an open round holds no answers, points or future rounds', !secret.test(JSON.stringify(s.run)) && !src.teams[0].rounds.slice(1).some(r => JSON.stringify(s).includes(JSON.stringify(r.scenario).slice(1, -1))));

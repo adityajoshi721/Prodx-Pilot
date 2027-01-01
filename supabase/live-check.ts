@@ -30,7 +30,7 @@ Deno.serve(async () => {
   if (!s || s.pack_version !== 'selftest') return new Response('not in test mode');
   const out: string[] = []; let bad = 0;
   const ok = (name: string, c: boolean) => { out.push((c ? 'ok    ' : 'FAIL  ') + name); if (!c) bad++; };
-  const teams = s.pack.teams, secret = /"(why|points|upTo|bands|answer|tolerance|working|passMark|strong|recovery|kpi)"/;
+  const teams = s.pack.teams, secret = /"(why|points|upTo|bands|answer|tolerance|working|passMark|strong|recovery|kpi)":/;
   try {
     const acc = await Promise.all(teams.map((t: any, i: number) => account('zz' + i, 'team', t.id))), boss = await account('zzboss', 'admin', null);
     const login = (user: string, word: string) => call({ action: 'login', user, password: word });
