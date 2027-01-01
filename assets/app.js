@@ -28,7 +28,7 @@
     catch (e) { if (e.code === 'signed_out') { signOut(true); toast(e.message); } else toast(e.message); return null; }
     finally { S.busy = false; app.removeAttribute('aria-busy'); }
   }
-  function signOut(quiet) { if (!quiet && S.token) api('logout').catch(() => {}); store.set('ns-token', null); Object.assign(S, { token: null, d: null, L: null, stage: null, practice: null, key: '' }); closeBook(); draw(); }
+  function signOut(quiet) { if (!quiet && S.token) api('logout').catch(() => {}); store.set('ns-token', null); Object.assign(S, { token: null, d: null, L: null, stage: null, practice: null, key: '' }); gone = null; veil(null); closeBook(); draw(); }
 
   /* ---------- small parts ---------- */
   function countUp(el, from, to, ms = 380) { if (!el || from === to || calm()) { if (el) el.textContent = to; return; } const t0 = performance.now(); el.textContent = from; (function f(t) { const p = Math.min(1, (t - t0) / ms), e = 1 - (1 - p) ** 3; el.textContent = Math.round(from + (to - from) * e); if (p < 1 && el.isConnected) requestAnimationFrame(f); else el.textContent = to; })(t0); }
@@ -100,7 +100,7 @@
       ['Watch the cash', `Salaries and AI cost money every round. ₹${r.research} lakh buys one useful fact. Higher revenue pays some back.`, 'lab; coins 120 212 9; bill 236 214 150'],
       ['Expect surprises', 'KPIs slip a little every round. One shock hits everyone in round 3 or 4. Some choices come back later.', 'city; horn 180 172 1.6'],
       ['If money runs out', `Crisis Mode: two options, no research, weaker results. Funding works once, up to round ${r.fundUntil}.`, 'alarm; tower 180 212 1.4 1']];
-    paint('how', `${bar(null)}<main class="how"><h1>How to play</h1><p class="lead">Five rounds, one attempt. Finish with a healthy business (${r.score.health} points) and with cash and Trust to spare (${r.score.resources} points).</p><div class="six">${I.map(([h, p, s]) => `<figure>${scene(s, h)}<figcaption><h2>${h}</h2><p>${p}</p></figcaption></figure>`).join('')}</div><div class="end"><button class="b2" data-a="brief"><b>Back to the briefing</b></button><button class="b2" data-a="start"><b>Skip practice and go to round 1</b></button><button class="go" data-a="practice">Try a practice round</button></div></main>`);
+    paint('how', `${bar(null)}<main class="how"><h1>How to play</h1><p class="lead">Five rounds, one attempt. Finish with a healthy business (${r.score.health} points) and with cash and Trust to spare (${r.score.resources} points).</p><div class="six">${I.map(([h, p, s]) => `<figure>${scene(s, h)}<figcaption><h2>${h}</h2><p>${p}</p></figcaption></figure>`).join('')}</div><div class="strip calm fair"><p><b>Stay on this page while the clock runs.</b> Each round lasts ${plural(r.seconds[1] / 60, 'minute')}. Switching tabs, opening another app or refreshing counts as leaving. Your first time is a warning, if you are back within 5 seconds. After that, leaving ends the round with your saved answers.</p><p><b>One attempt, on one device.</b> If a teammate signs in somewhere else, this device is signed out.</p></div><div class="end"><button class="b2" data-a="brief"><b>Back to the briefing</b></button><button class="b2" data-a="start"><b>Skip practice and go to round 1</b></button><button class="go" data-a="practice">Try a practice round</button></div></main>`);
   }
 
   /* ---------- between rounds ---------- */
@@ -114,7 +114,7 @@
       ${a.length ? `<h2>Since the last round</h2><ul class="arr">${a.map(([h, p, c, good]) => `<li class="${good ? 'good' : 'bad'}"><b>${esc(h)}</b><p>${esc(p)}</p><em>${esc(c)}</em></li>`).join('')}</ul>` : ''}
       <dl class="give row"><div><dt>Cash</dt><dd class="d">${lakh(run.cash)}</dd></div><div><dt>Team</dt><dd class="d">${run.weeks} weeks</dd></div><div><dt>Trust</dt><dd class="d">${run.trust}</dd></div></dl>
       ${run.crisis && !run.funded && run.n <= r.fundUntil ? `<h2>Emergency funding, once in the game</h2><div class="fund">${fundBtns(r)}</div>` : ''}
-      <p>You will have ${plural(run.seconds / 60, 'minute')}. The clock starts when the doors open, for your whole team.</p><button class="go" data-a="begin">Open the doors</button></section></main>`);
+      <p>You will have ${plural(run.seconds / 60, 'minute')}. The clock starts when the doors open, for your whole team.</p><p class="stay${run.slips ? ' used' : ''}">${run.n === 1 ? '<b>This is your only attempt.</b> ' : ''}${run.slips ? '<b>Your one warning is used.</b> Leaving this page during the round will end it at once.' : 'Stay on this page until you lock in. Leaving it can end the round.'}</p><button class="go" data-a="begin">Open the doors</button></section></main>`);
   }
   async function doors() { if (calm()) return; const e = document.createElement('div'); e.className = 'doors'; e.innerHTML = '<i></i><i></i>'; document.body.append(e); void e.offsetWidth; e.classList.add('open'); setTimeout(() => e.remove(), 450); }
 
@@ -165,9 +165,9 @@
   function resultScreen() {
     const P = !!S.practice, run = R0(), h = run.hist[run.hist.length - 1], K = Object.fromEntries(S.d.kpis.map(k => [k.id, k])), a = Math.round(h.h0), b = Math.round(h.h1);
     const mv = up => h.moves.filter(m => m.up === up).map(m => `<li><span>${esc(K[m.id].label)}</span><b>${kpi(K[m.id], h.before[m.id])} → ${kpi(K[m.id], Math.round((h.before[m.id] + m.d) * 1000) / 1000)}</b></li>`).join('');
-    const size = !h.bet ? '' : h.x < h.took * .8 ? `The build needed about ${Math.round(h.took)} weeks and had ${h.x}, so it came out weaker.` : h.x > h.took * 1.45 ? `The build needed about ${Math.round(h.took)} weeks. You sent ${h.x}, so some time was wasted.` : `The build needed about ${Math.round(h.took)} weeks, and your ${h.x} covered it.`;
-    const head = h.timedOut && !h.bet ? 'Time ran out' : b > a ? `Health climbs from ${a} to ${b}` : b < a ? `Health slips from ${a} to ${b}` : `Health holds at ${b}`;
-    paint('result' + (P ? 'p' : run.n), `${bar(run, { practice: P })}<div class="grid${run.crisis ? ' crisis' : ''}">${left(run, h.l0)}<main class="con resu"><h1>${head}</h1><p class="lead">${h.bet ? `You bet on “${esc(h.bet.text)}”. ${size}` : 'No bet was placed, and the salaries still went out.'}${h.timedOut && h.bet ? ' Time ran out, so your last saved answers were used.' : ''}</p>
+    const size = !h.bet ? '' : h.x < h.took * .95 ? `The build needed about ${Math.round(h.took)} weeks and had ${h.x}, so it came out weaker.` : h.x > h.took * 1.45 ? `The build needed about ${Math.round(h.took)} weeks. You sent ${h.x}, so some time was wasted.` : `The build needed about ${Math.round(h.took)} weeks, and your ${h.x} covered it.`;
+    const head = h.left && !h.bet ? 'The round ended early' : h.timedOut && !h.bet ? 'Time ran out' : b > a ? `Health climbs from ${a} to ${b}` : b < a ? `Health slips from ${a} to ${b}` : `Health holds at ${b}`;
+    paint('result' + (P ? 'p' : run.n), `${bar(run, { practice: P })}<div class="grid${run.crisis ? ' crisis' : ''}">${left(run, h.l0)}<main class="con resu"><h1>${head}</h1><p class="lead">${h.bet ? `You bet on “${esc(h.bet.text)}”. ${size}` : 'No bet was placed, and the salaries still went out.'}${h.timedOut && h.bet ? ' Time ran out, so your last saved answers were used.' : ''}</p>${h.left ? '<p class="strip"><b>You left the page, so this round ended.</b> Your last saved answers were used. Stay on this page while the clock runs.</p>' : ''}
       ${h.bet ? `<section class="mvs">${mv(true) ? `<div class="good"><h2>▲ What got better</h2><p>${esc(h.bet.up)}</p><ul>${mv(true)}</ul></div>` : ''}${mv(false) ? `<div class="bad"><h2>▼ What got worse</h2><p>${esc(h.bet.down)}</p><ul>${mv(false)}</ul></div>` : ''}</section>` : ''}<p class="m">Every KPI also slipped a little, as it does each round.</p>
       <section class="cost"><div><h2>What it cost, in ₹ lakh</h2>${waterfall(h.cash)}</div><dl class="give col"><div><dt>Team</dt><dd class="d">${h.weeks.start} → ${h.weeks.end} weeks</dd></div><div><dt>Trust</dt><dd class="d">${h.trust.start} → ${h.trust.end}</dd></div><div><dt>Forecast</dt><dd class="d">${h.forecast.given === null ? 'Left blank' : h.forecast.right ? 'Right' : 'Off'}</dd></div></dl></section>
       ${h.ran ? '<p class="strip"><b>The cash ran out.</b> Learners noticed, and Trust fell by 6. Unless money comes in, the next round starts in Crisis Mode.</p>' : ''}
@@ -188,7 +188,7 @@
     const t = [], H = run.hist, d = h => h.h1 - h.h0, up = [...H].sort((a, b) => d(b) - d(a))[0], dn = [...H].filter(h => h !== up).sort((a, b) => d(a) - d(b))[0];
     if (up && d(up) > .5) t.push([up.n, 'good', 'Your best round', `“${up.bet.text}” lifted Business Health by ${one(d(up))}.`]);
     if (dn && d(dn) < 0) t.push([dn.n, 'bad', 'Your hardest round', `Business Health fell by ${one(d(dn))} ${dn.bet ? `after “${dn.bet.text}”` : 'when no bet was placed'}.`]);
-    H.forEach(h => { if (h.shock) t.push([h.n - .5, 'bad', h.shock.title, `The shock took ₹${one(h.shock.cash)} lakh and ${Math.abs(h.shock.trust)} Trust.`]); h.arrive.forEach(x => t.push([h.n - .4, x.kind, x.cause, `${x.bet} (${change(x).replace('−', '−\u2060').replace(/ /g, '\u00a0')})`])); if (h.cash.kind) t.push([h.n, 'mid', h.cash.kind === 'loan' ? 'You took a loan' : 'You took an investor', `₹${one(h.cash.funding)} lakh in round ${h.n}.`]); if (h.ran) t.push([h.n + .1, 'bad', 'The cash ran out', `Round ${h.n} ended with nothing in the bank.`]); });
+    H.forEach(h => { if (h.shock) t.push([h.n - .5, 'bad', h.shock.title, `The shock took ₹${one(h.shock.cash)} lakh and ${Math.abs(h.shock.trust)} Trust.`]); h.arrive.forEach(x => t.push([h.n - .4, x.kind, x.cause, `${x.bet} (${change(x).replace('−', '−\u2060').replace(/ /g, '\u00a0')})`])); if (h.cash.kind) t.push([h.n, 'mid', h.cash.kind === 'loan' ? 'You took a loan' : 'You took an investor', `₹${one(h.cash.funding)} lakh in round ${h.n}.`]); if (h.left) t.push([h.n + .05, 'bad', 'You left the page', `Round ${h.n} ended early with your last saved answers.`]); if (h.ran) t.push([h.n + .1, 'bad', 'The cash ran out', `Round ${h.n} ended with nothing in the bank.`]); });
     return t.sort((a, b) => a[0] - b[0]).slice(0, 8);
   }
   const PARTS = r => [['Decisions', r.decisions, 50, 'Your bets, team sizes and forecasts'], ['Business Health', r.health, 30, `Ended at ${Math.round(r.healthEnd)} of 100`], ['Cash', r.cash, 10, r.cashLeft <= 0 ? 'Nothing left after debts' : `${lakh(r.cashLeft)} left, enough for ${plural(r.runway, 'round')}`], ['Trust', r.trust, 10, 'How many learners still believe you']];
@@ -212,7 +212,7 @@
     if (t === 'funnel') return funnel(d.kpis, run.vals); if (t === 'path') return path(run.hist);
     if (t === 'plan') return `<h3>${esc(d.team.deck)}</h3><p>${esc(d.team.thesis)}</p><p><b>Main measure:</b> ${esc(d.team.northStar)}</p>${a ? `<p>${esc(a.summary)}</p>${a.bets.map(b => `<h4>${esc(b.title)}</h4><p class="m">${esc(b.team)}</p><ul>${b.items.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`).join('')}<h4>What you chose not to do</h4><ul>${a.notDoing.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}`;
     if (t === 'case') return d.case.sections.filter(s => !/Deliverable|Market and peers/.test(s.heading)).map(s => `<h3>${esc(s.heading)}</h3>${s.blocks.map(block).join('')}`).join('');
-    return `<ul class="rules"><li>Cash, engineer-weeks and Trust carry over from round to round.</li><li>About ${rs(d.start.burn.salary + d.start.burn.ai)} lakh goes every round on salaries and AI at the start. More speaking means a bigger AI bill.</li><li>${r.refill} engineer-weeks arrive each round. You can store up to ${r.weeksMax}.</li><li>Research costs ₹${r.research} lakh, once a round.</li><li>Every ₹0.10 crore of extra monthly revenue pays back ₹${one(r.incomePerCr / 10)} lakh a round.</li><li>Loan: ₹${r.loan} lakh now, then ₹${r.repay} lakh in each of three rounds. Investor: ₹${r.invest} lakh now, and ${r.investCut} points off your final score. One of them, once, up to round ${r.fundUntil}.</li><li>Running out of cash starts Crisis Mode. You still play all five rounds.</li><li>Score: ${r.score.decisions} for decisions, ${r.score.health} for Business Health, 10 for ending with 1 to 2.5 rounds of cash, 10 for Trust.</li><li>Ties go to higher Business Health, then to the faster team.</li></ul>`;
+    return `<ul class="rules"><li>Cash, engineer-weeks and Trust carry over from round to round.</li><li>About ${rs(d.start.burn.salary + d.start.burn.ai)} lakh goes every round on salaries and AI at the start. More speaking means a bigger AI bill.</li><li>${r.refill} engineer-weeks arrive each round. You can store up to ${r.weeksMax}.</li><li>Research costs ₹${r.research} lakh, once a round.</li><li>Every ₹0.10 crore of extra monthly revenue pays back ₹${one(r.incomePerCr / 10)} lakh a round.</li><li>Loan: ₹${r.loan} lakh now, then ₹${r.repay} lakh in each of three rounds. Investor: ₹${r.invest} lakh now, and ${r.investCut} points off your final score. One of them, once, up to round ${r.fundUntil}.</li><li>Running out of cash starts Crisis Mode. You still play all five rounds.</li><li>Each round lasts ${plural(r.seconds[1] / 60, 'minute')}. Stay on this page while the clock runs. The first time you leave is a warning, if you are back within 5 seconds. After that, leaving ends the round.</li><li>One attempt per team, on one device at a time.</li><li>Score: ${r.score.decisions} for decisions, ${r.score.health} for Business Health, 10 for ending with 1 to 2.5 rounds of cash, 10 for Trust.</li><li>Ties go to higher Business Health, then to the faster team.</li></ul>`;
   }
   function openBook(t = S.tab || 'trends') { S.tab = t; const b = $('#book'), run = S.d.run; b.innerHTML = `<header><h2>Reports and case</h2>${run && run.step === 'round' ? '<span class="d bclock" aria-hidden="true"></span>' : ''}<button class="b3" data-a="closebook">Close</button></header><div class="tabs" role="tablist" aria-label="Reports">${TABS.map(([k, l]) => `<button role="tab" id="t-${k}" aria-selected="${k === t}" aria-controls="tp" tabindex="${k === t ? 0 : -1}" data-a="tab" data-t="${k}">${l}</button>`).join('')}</div><div id="tp" role="tabpanel" aria-labelledby="t-${t}" tabindex="0">${tabBody(t)}</div>`; if (!b.open) b.showModal(); tick(); }
   function closeBook() { const b = $('#book'); if (b && b.open) b.close(); }
@@ -226,21 +226,55 @@
     if (!S.token) return loginScreen(); const d = S.d; if (!d) return paint('boot', '<p class="boot">Opening Product Odyssey…</p>');
     if (d.role === 'admin') return window.Desk.draw(app, d, { api, toast, signOut, logo, store: S });
     if (S.practice) return S.practice.step === 'result' ? resultScreen() : roundScreen();
-    const run = d.run; if (!run) { if (!d.open) return closedScreen(); return ({ brief: briefScreen, how: howScreen }[S.stage] || revealScreen)(); }
+    const run = d.run; if (!live() && !gone) veil(null); if (!run) { if (!d.open) return closedScreen(); return ({ brief: briefScreen, how: howScreen }[S.stage] || revealScreen)(); }
     const f = { ready: readyScreen, shock: shockScreen, round: roundScreen, result: resultScreen, final: finalScreen }[run.step]; if (S.prevStep && S.prevStep !== 'final' && run.step === 'final') S.reveal = true; S.prevStep = run.step; f();
   }
   async function boot() {
     if (!S.token) return draw();
-    try { const w = await api('whoami'); S.role = w.role; if (w.role === 'admin') { S.d = await api('overview'); } else { if (w.role !== 'test') S.as = undefined; else if (!S.as) S.as = store.get('ns-as') || ''; const j = await api('state', { full: true }); S.d = null; take(j); if (w.role === 'test') S.as = j.teamId; S.stage = S.fresh ? 'reveal' : store.get('ns-stage:' + j.packVersion + j.teamId) || 'reveal'; } S.fresh = false; draw(); }
+    try { const w = await api('whoami'); S.role = w.role; if (w.role === 'admin') { S.d = await api('overview'); } else { if (w.role !== 'test') S.as = undefined; else if (!S.as) S.as = store.get('ns-as') || ''; const j = await api('state', { full: true }); S.d = null; take(j); if (w.role === 'test') S.as = j.teamId; S.stage = S.fresh ? 'reveal' : store.get('ns-stage:' + j.packVersion + j.teamId) || 'reveal'; } S.fresh = false; draw(); resume(); }
     catch (e) { if (e.code === 'signed_out') { store.set('ns-token', null); S.token = null; draw(); } else if (e.code === 'no_pack') { store.set('ns-token', null); S.token = null; loginScreen(e.message); } else { paint('boot', `<p class="boot">${esc(e.message)}</p><p class="boot"><button class="go" data-a="reload">Try again</button></p>`); } }
   }
   const stage = s => { S.stage = s; store.set('ns-stage:' + S.d.packVersion + S.d.team.id, s); draw(); };
 
-  /* keep several devices of one team in step */
+  /* ---------- staying on the page while the clock runs ----------
+     The page reports leaving and coming back. The server decides what happens, and keeps its own time. */
+  const live = () => !!(S.token && S.role !== 'admin' && !S.practice && S.d && S.d.run && S.d.run.step === 'round'), mouse = () => matchMedia('(pointer: fine)').matches;
+  let gone = null, blurT = 0, wake = null;
+  function veil(kind) {
+    const v = $('#veil'); app.inert = !!kind; if (!kind) { v.hidden = true; v.innerHTML = ''; v.dataset.k = ''; return; } if (v.dataset.k === kind) return; v.dataset.k = kind; v.hidden = false; closeBook();
+    v.innerHTML = kind === 'away' ? '<section class="card"><h2 id="vh">Come back to the game</h2><p>The clock is still running.</p></section>' : `<section class="card"><h2 id="vh">That was your one warning</h2><p>You left the page while the clock was running. If you leave again, the round ends at once with your saved answers.</p><button class="go" data-a="unveil">Back to the round</button></section>`;
+    if (kind === 'warn') { $('button', v).focus({ preventScroll: true }); say('That was your one warning. If you leave again, the round ends at once.'); }
+  }
+  const post = b => { const t = JSON.stringify({ token: S.token, as: S.as, ...b }); let sent = false; try { sent = navigator.sendBeacon(window.ODYSSEY_API, t); } catch { /* older browser */ } if (!sent) fetch(window.ODYSSEY_API, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: t, keepalive: true }).catch(() => {}); };
+  function leave(why) {
+    clearTimeout(blurT); if (gone) { if (why === 'load') post({ action: 'away', n: gone.n, id: gone.id, why }); return; } if (!live()) return;
+    clearTimeout(draftT); gone = { id: Math.round(Date.now() + S.offset), t0: Date.now(), n: S.d.run.n };
+    post({ action: 'away', n: gone.n, id: gone.id, why, ans: S.L ? answers() : undefined }); veil('away');
+  }
+  async function comeBack() {
+    clearTimeout(blurT); if (!gone || gone.busy) return; const g = gone; g.busy = true;
+    for (let first = true; gone === g; first = false) {
+      try { const j = await api('back', { n: g.n, id: g.id, ms: Date.now() - g.t0 }); if (gone !== g) return; gone = null; take(j); break; }
+      catch (e) { if (e.code === 'signed_out') { signOut(true); toast(e.message); return; } if (first) toast(e.message); await new Promise(r => setTimeout(r, 1500)); }
+    }
+    if (live()) { veil('warn'); if (document.hidden) leave('tab'); else tick(); } else { S.L = null; S.fund = false; S.key = ''; draw(); scrollTo(0, 0); }
+  }
+  /* after a refresh: the server still waits for this team to come back */
+  const resume = () => { if (live() && S.d.run.away && !gone) { gone = { id: S.d.run.away, t0: Date.now(), n: S.d.run.n }; veil('away'); if (!document.hidden) comeBack(); } };
+  async function keepAwake() { try { if (live() && !document.hidden && navigator.wakeLock && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen'); else if (!live() && wake && !wake.released) { await wake.release(); wake = null; } } catch { /* not offered here */ } }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave('tab'); else { comeBack(); tick(); sync(); } });
+  addEventListener('blur', () => { if (!live() || !mouse()) return; clearTimeout(blurT); blurT = setTimeout(() => { if (!document.hasFocus()) leave('tab'); }, 900); });
+  addEventListener('focus', () => { clearTimeout(blurT); if (!document.hidden) comeBack(); });
+  document.addEventListener('pointerdown', () => { if (!document.hidden) comeBack(); });
+  addEventListener('pagehide', () => leave('load')); addEventListener('pageshow', e => { if (e.persisted) comeBack(); });
+  addEventListener('beforeunload', e => { if (live()) { e.preventDefault(); e.returnValue = ''; } });
+  for (const k of ['copy', 'cut', 'contextmenu', 'dragstart']) document.addEventListener(k, e => { if (live()) { e.preventDefault(); if (k !== 'dragstart') toast('Copying is off while the clock runs.'); } });
+
+  /* keep this page in step with the server */
   async function sync() {
-    if (!S.token || S.busy || document.hidden || !S.d || S.practice) return;
+    if (!S.token || S.busy || document.hidden || !S.d || S.practice || gone) return;
     try { if (S.role === 'admin') { S.d = { ...S.d, ...(await api('overview')) }; return draw(); }
-      const o = S.d.run, sig = r => r && [r.step, r.n, r.cash, r.know, r.funded && r.funded.kind].join(), was = sig(o), wo = S.d.open, wb = JSON.stringify(S.d.board || 0); const j = await api('state'); if (S.busy) return; take(j); if (sig(S.d.run) !== was || S.d.open !== wo || JSON.stringify(S.d.board || 0) !== wb) { if (!S.d.run || S.d.run.step !== 'round') S.L = null; S.key = ''; draw(); } }
+      const o = S.d.run, sig = r => r && [r.step, r.n, r.cash, r.know, r.funded && r.funded.kind].join(), was = sig(o), wo = S.d.open, wb = JSON.stringify(S.d.board || 0); const j = await api('state'); if (S.busy || gone) return; take(j); resume(); if (sig(S.d.run) !== was || S.d.open !== wo || JSON.stringify(S.d.board || 0) !== wb) { if (!S.d.run || S.d.run.step !== 'round') S.L = null; S.key = ''; draw(); } }
     catch (e) { if (e.code === 'signed_out') { signOut(true); toast(e.message); } }
   }
   const partial = () => { const run = R0(); $('#res').innerHTML = resBar(run, S.L.weeks); $('#facts').innerHTML = factsHtml(run.round); $('#bets').innerHTML = betsHtml(run); $('#tools').innerHTML = toolsHtml(run); $('#fundbox').hidden = !S.fund || !!run.funded; touch(); };
@@ -255,6 +289,7 @@
     openfund: () => { S.fund = !S.fund; partial(); if (S.fund) { const x = $('#fundbox'); x.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); $('button', x).focus({ preventScroll: true }); } },
     fund: async b => { const k = b.dataset.k, run = S.d.run; if (await act('fund', { n: run.n, kind: k })) { S.fund = false; toast(k === 'loan' ? '₹30 lakh received. Repayments start this round.' : '₹30 lakh received. 8 points will come off your final score.'); if (S.d.run.step === 'round') { if (run.crisis !== S.d.run.crisis) { S.key = ''; draw(); } else partial(); } else draw(); } },
     lock: () => lock(), next: async b => { b.disabled = true; const n = S.d.run.n; if (await act('next', { n })) { draw(); scrollTo(0, 0); } else b.disabled = false; }, ack: async () => { if (await act('ack', { n: S.d.run.n })) draw(); },
+    unveil: () => { veil(null); const h = $('h1', app); if (h) h.focus({ preventScroll: true }); },
     replay: async () => { S.practice = null; S.L = null; if (await act('replay')) { S.prevStep = null; S.floor = 0; stage('how'); } }, book: () => openBook(), closebook: closeBook, tab: b => { openBook(b.dataset.t); $('#t-' + b.dataset.t).focus(); }
   };
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && DO[b.dataset.a]) { e.preventDefault(); DO[b.dataset.a](b); } else if (e.target.id === 'book') closeBook(); });
@@ -267,6 +302,6 @@
   const tipEl = $('#tip'), showTip = (el, x, y) => { tipEl.textContent = el.dataset.tip; tipEl.classList.add('on'); const w = tipEl.offsetWidth; tipEl.style.transform = `translate(${Math.max(8, Math.min(innerWidth - w - 8, x - w / 2))}px,${Math.max(8, y - tipEl.offsetHeight - 12)}px)`; };
   document.addEventListener('pointermove', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el, e.clientX, e.clientY); else tipEl.classList.remove('on'); });
   document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) { const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); } else tipEl.classList.remove('on'); });
-  setInterval(tick, 250); setInterval(sync, 7000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); sync(); } });
+  setInterval(tick, 250); setInterval(sync, 7000); setInterval(keepAwake, 3000);
   boot();
 })();
