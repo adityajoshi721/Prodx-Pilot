@@ -24,6 +24,7 @@ button{cursor:pointer}button:disabled{cursor:not-allowed}
 :focus-visible{outline:3px solid light-dark(#0a5fd1,#8ec2ff);outline-offset:2px}
 .boot{padding:40vh 20px 0;text-align:center;color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#say{position:fixed;top:0;left:0}
 .small{font-size:15px;color:var(--mute)}
 .good{color:var(--good)}.bad{color:var(--bad)}
 .tn{font-variant-numeric:tabular-nums lining-nums}
