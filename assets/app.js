@@ -96,7 +96,7 @@
     const r = S.d.rules, I = [
       ['Place a bet', 'Each round has four options. You see the cash and the planned build, not the result.', 'office; road 180 212 1.5'],
       ['Commit your team', 'Builds usually overrun. Too few weeks hurts the result. Extra weeks are wasted.', 'lab; box 130 212 x1.3 5; wrench 268 176 1.3'],
-      ['Make the forecast', `One calculation each round. Bets, team size and forecasts make up ${r.score.decisions} of 100 points.`, 'office; screen 180 212 1.7 bars'],
+      ['Make the forecast', `One calculation each round, with a calculator on the page. Bets, team size and forecasts make up ${r.score.decisions} of 100 points.`, 'office; screen 180 212 1.7 bars'],
       ['Watch the cash', `Salaries and AI cost money every round. ₹${r.research} lakh buys one useful fact. Higher revenue pays some back.`, 'lab; coins 120 212 9; bill 236 214 150'],
       ['Expect surprises', 'KPIs slip a little every round. One shock hits everyone in round 3 or 4. Some choices come back later.', 'city; horn 180 172 1.6'],
       ['If money runs out', `Crisis Mode: two options, no research, weaker results. Funding works once, up to round ${r.fundUntil}.`, 'alarm; tower 180 212 1.4 1']];
@@ -137,7 +137,7 @@
       <section class="sit"><div><h1>${esc(q.title)}</h1><p>${esc(q.scenario)}</p><dl class="facts" id="facts">${factsHtml(q)}</dl></div>${scene(q.scene, q.title)}</section>
       <section class="work"><fieldset><legend class="sr">Place your bet</legend><div class="hd" aria-hidden="true"><h2>Place your bet</h2><span>Cost now</span><span>Planned build</span></div><div id="bets">${betsHtml(run)}</div></fieldset>
       <div><div class="box"><div class="lr"><h2 id="ct">Commit your team</h2><b id="wktext"></b></div><div class="rng"><div id="pips" aria-hidden="true"></div><input type="range" id="wk" min="0" max="${run.weeks}" step="1" value="${L.weeks}" aria-labelledby="ct" ${run.weeks ? '' : 'disabled'}></div>${pastLine(q)}<p class="m">Weeks you keep carry over.</p></div>
-      <div class="box"><h2 id="fl">Make the forecast</h2><p id="fq">${esc(q.forecast.prompt)}</p>${buildsTable(q)}<div class="ans"><input id="fc" inputmode="${/−|minus/i.test(q.forecast.prompt) ? 'text' : 'decimal'}" autocomplete="off" aria-labelledby="fl" aria-describedby="fq" value="${esc(L.forecast)}" maxlength="16"><b>${esc(q.forecast.unit || '')}</b></div></div></div></section>
+      <div class="box"><h2 id="fl">Make the forecast</h2><p id="fq">${esc(q.forecast.prompt)}</p>${buildsTable(q)}<div class="ans"><input id="fc" inputmode="${/−|minus/i.test(q.forecast.prompt) ? 'text' : 'decimal'}" autocomplete="off" aria-labelledby="fl" aria-describedby="fq" value="${esc(L.forecast)}" maxlength="16"><b>${esc(q.forecast.unit || '')}</b><button class="b3" data-a="calc" id="cb" aria-expanded="${!!S.calc}" aria-controls="calcbox">Calculator</button></div><div class="calcbox" id="calcbox" ${S.calc ? '' : 'hidden'}>${calcHtml()}</div></div></div></section>
       <div class="deck"><div class="tools" id="tools">${toolsHtml(run)}</div><div class="foot"><div class="aft"><span class="m">Cash after this round, about</span><b id="aft"></b></div><button class="go" data-a="lock" id="lock">Lock in</button></div></div><div class="fundbox" id="fundbox" ${S.fund ? '' : 'hidden'}>${fundBtns(S.d.rules)}</div>
     </main></div>`); touch(); tick();
   }
@@ -147,6 +147,14 @@
     $('#wkleft').textContent = run.weeks - L.weeks; $('#slots').innerHTML = slots(run.weeks, L.weeks); $$('.opt').forEach(o => o.classList.toggle('on', $('input', o).checked));
     const a = afterRound(run), e = $('#aft'); e.textContent = a <= 0 ? 'You run out' : lakh(a); e.className = a <= 0 ? 'dn' : ''; $('#lock').disabled = !ready();
   }
+  /* a calculator on the page, because opening another app would count as leaving */
+  function calc(t) {
+    const s = t.replace(/[,\s₹]/g, '').replace(/[×x]/gi, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/=+$/, ''); let i = 0;
+    const atom = () => { if (s[i] === '-') { i++; return -atom(); } if (s[i] === '+') { i++; return atom(); } let v; if (s[i] === '(') { i++; v = sum(); if (s[i++] !== ')') throw 0; } else { const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; v = +m[0]; } while (s[i] === '%') { i++; v /= 100; } return v; };
+    const prod = () => { let v = atom(); while (s[i] === '*' || s[i] === '/' || s[i] === '(') { const o = s[i] === '(' ? '*' : s[i++], w = atom(); v = o === '*' ? v * w : v / w; } return v; }, sum = () => { let v = prod(); while (s[i] === '+' || s[i] === '-') { const o = s[i++], w = prod(); v = o === '+' ? v + w : v - w; } return v; };
+    if (!s) return ''; try { const v = sum(); return i < s.length || !Number.isFinite(v) ? '…' : '= ' + (Math.round(v * 1e4) / 1e4).toLocaleString('en-IN', { maximumFractionDigits: 4 }); } catch { return '…'; }
+  }
+  const calcHtml = () => `<input id="cx" aria-label="Calculator" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="For example: 1200 × 45%" value="${esc(S.cx || '')}"><output id="cr" for="cx">${calc(S.cx || '')}</output>`;
   let draftT; const draft = () => { if (S.practice) return; clearTimeout(draftT); draftT = setTimeout(() => { if (S.L && S.d && S.d.run && S.d.run.step === 'round') api('draft', { n: S.d.run.n, ans: answers() }).catch(() => {}); }, 500); };
   const answers = () => ({ bet: S.L.bet, weeks: S.L.weeks, forecast: S.L.forecast });
   let warned = 0;
@@ -284,8 +292,9 @@
     brief: () => { S.floor = 0; stage('brief'); }, how: () => stage('how'), floor: b => { S.floor = +b.dataset.i; briefScreen(); const f = $('#floor'); f.classList.add('go-in'); scrollTo(0, 0); },
     practice: async () => { try { const j = await api('practice'); S.practice = j.practice; S.L = null; S.key = ''; draw(); scrollTo(0, 0); } catch (e) { toast(e.message); } },
     start: async () => { S.practice = null; S.L = null; if (await act('start')) { draw(); scrollTo(0, 0); } },
-    begin: async b => { b.disabled = true; const n = S.d.run.n; if (await act('begin', { n })) { S.L = null; S.fund = false; draw(); scrollTo(0, 0); doors(); say(`Round ${n} has started.`); } else b.disabled = false; },
+    begin: async b => { b.disabled = true; const n = S.d.run.n; if (await act('begin', { n })) { S.L = null; S.fund = S.calc = false; S.cx = ''; draw(); scrollTo(0, 0); doors(); say(`Round ${n} has started.`); } else b.disabled = false; },
     research: async () => { if (S.practice) { const j = await api('practice', { know: true }).catch(e => toast(e.message)); if (j) { S.practice = { ...j.practice }; partial(); } } else if (await act('research', { n: S.d.run.n })) partial(); const k = $('.know'); if (k) { k.classList.add('flash'); say('Research: ' + $('dd', k).textContent); } },
+    calc: b => { S.calc = !S.calc; const x = $('#calcbox'); x.hidden = !S.calc; b.setAttribute('aria-expanded', S.calc); if (S.calc) { $('#cx').focus({ preventScroll: true }); x.scrollIntoView({ block: 'nearest' }); } },
     openfund: () => { S.fund = !S.fund; partial(); if (S.fund) { const x = $('#fundbox'); x.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); $('button', x).focus({ preventScroll: true }); } },
     fund: async b => { const k = b.dataset.k, run = S.d.run; if (await act('fund', { n: run.n, kind: k })) { S.fund = false; toast(k === 'loan' ? '₹30 lakh received. Repayments start this round.' : '₹30 lakh received. 8 points will come off your final score.'); if (S.d.run.step === 'round') { if (run.crisis !== S.d.run.crisis) { S.key = ''; draw(); } else partial(); } else draw(); } },
     lock: () => lock(), next: async b => { b.disabled = true; const n = S.d.run.n; if (await act('next', { n })) { draw(); scrollTo(0, 0); } else b.disabled = false; }, ack: async () => { if (await act('ack', { n: S.d.run.n })) draw(); },
@@ -294,7 +303,7 @@
   };
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && DO[b.dataset.a]) { e.preventDefault(); DO[b.dataset.a](b); } else if (e.target.id === 'book') closeBook(); });
   document.addEventListener('submit', e => { if (e.target.id === 'login') { e.preventDefault(); signIn(e.target); } });
-  document.addEventListener('input', e => { const t = e.target; if (t.id === 'wk') { S.L.weeks = +t.value; touch(); draft(); } else if (t.id === 'fc') { S.L.forecast = t.value; touch(); draft(); } else if (t.name === 'bet') { S.L.bet = t.value; touch(); draft(); } });
+  document.addEventListener('input', e => { const t = e.target; if (t.id === 'wk') { S.L.weeks = +t.value; touch(); draft(); } else if (t.id === 'cx') { S.cx = t.value; $('#cr').textContent = calc(t.value); } else if (t.id === 'fc') { S.L.forecast = t.value; touch(); draft(); } else if (t.name === 'bet') { S.L.bet = t.value; touch(); draft(); } });
   document.addEventListener('change', async e => { if (e.target.id === 'as') { S.as = e.target.value; store.set('ns-as', S.as); S.practice = null; S.L = null; S.prevStep = null; try { const j = await api('state', { full: true }); S.d = null; take(j); S.stage = 'reveal'; S.key = ''; draw(); } catch (x) { toast(x.message); } } });
   document.addEventListener('keydown', e => { const t = e.target; if (t.getAttribute && t.getAttribute('role') === 'tab' && ['ArrowRight', 'ArrowLeft'].includes(e.key)) { const i = TABS.findIndex(x => x[0] === S.tab), n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0]; openBook(n); $('#t-' + n).focus(); } if (e.key === 'Enter' && t.id === 'fc') { e.preventDefault(); if (ready()) $('#lock').focus(); } if (document.body.dataset.screen === 'login') $('.login')?.classList.add('skip'); });
   document.addEventListener('pointerdown', () => { const l = $('.login'); if (l) l.classList.add('skip'); });
